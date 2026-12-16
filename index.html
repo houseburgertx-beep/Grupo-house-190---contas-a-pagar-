@@ -219,7 +219,7 @@ footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;dis
 
   <!-- 3. Dados -->
   <section class="cartao">
-    <h2><span class="passo">3</span> Dados da nota</h2>
+    <details><summary style="cursor:pointer;font-weight:800;font-size:1.02rem">Dados da nota (opcional — eu leio tudo)</summary>
     <p class="ajuda">Não precisa preencher nada: escolhe a loja, joga a foto e envia. O Muse lê a nota e lança direto. Se quiser, confere e completa os dados abaixo.</p>
     <form id="formNota" novalidate>
       <label>Fornecedor
@@ -249,7 +249,7 @@ footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;dis
         </label>
       </div>
       <p class="ajuda" id="destinoDrive"></p>
-      <button type="submit" class="btn btn--principal" id="btnEnviar">Enviar e lançar direto</button>
+      </details><button type="submit" class="btn btn--principal" id="btnEnviar">Enviar e lançar direto</button>
       <p class="ajuda centro">Forma de pagamento não precisa. Conta sempre <strong>Geral</strong>.</p>
     </form>
   </section>
@@ -461,21 +461,7 @@ async function aoEscolherFoto(arquivo) {
   $("previewImg").src = estado.fotoDataUrl;
   $("previewNome").textContent = estado.fotoNome;
   $("previewBox").hidden = false;
-  museDiz("Recebi! Lendo a nota agora…", 1);
-  if (window.__lerNotaOCR) {
-    const lidos = await window.__lerNotaOCR(estado.fotoDataUrl);
-    if (lidos) {
-      if (lidos.fornecedor) $("fFornecedor").value = lidos.fornecedor;
-      if (lidos.valor) $("fValor").value = lidos.valor.toFixed(2).replace(".", ",");
-      if (lidos.data) $("fVencimento").value = lidos.data;
-      if (lidos.itens && lidos.itens.length) $("fDescricao").value = lidos.itens[0];
-      if (lidos.pago) $("fPago").checked = true;
-      atualizarDestino();
-      museDiz(`Li a nota: ${lidos.fornecedor || "fornecedor não identificado"}${lidos.valor ? ", R$ " + lidos.valor.toFixed(2).replace(".", ",") : ""}. Confere e envia — eu valido tudo de novo no lançamento.`, 1);
-    } else {
-      museDiz("Recebi a foto! Não consegui ler aqui no aparelho, mas leio tudo no processamento — pode enviar direto.", 1);
-    }
-  }
+  museDiz("Foto recebida. Toca em Enviar que eu leio todos os dados e lanço direto — não precisa preencher nada.", 1);
 }
 
 /* ---------- exemplo real já lido ---------- */
@@ -693,7 +679,7 @@ document.addEventListener("DOMContentLoaded", iniciar);
 })();
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 <script>
 (function(){
   function num(txt){return parseFloat(txt.replace(/\./g,'').replace(',','.'));}
