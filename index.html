@@ -2249,7 +2249,7 @@ form {
       <section class="payable-hero-card">
         <div class="payable-hero-main">
           <div class="payable-hero-label-row">
-            <span class="payable-hero-label">Total registrado na fila</span>
+            <span class="payable-hero-label">Total em fila</span>
             <span class="payable-hero-badge" id="heroQtdNotas">0 notas</span>
           </div>
           <div class="payable-hero-amount" id="heroValorTotal">R$ 0,00</div>
@@ -3584,7 +3584,7 @@ function miniaturaNotaHtml(nota) {
 function notaPassaFiltro(nota) {
   const st = nota.status;
   if (estado.filtroFila === "pendentes" && st !== "pendente" && st !== "problema") return false;
-  if (estado.filtroFila === "processando" && st !== "recebida" && st !== "lida" && st !== "drive") return false;
+  if (estado.filtroFila === "processando" && st !== "recebida" && st !== "lida" && st !== "drive" && st !== "processando") return false;
   if (estado.filtroFila === "lancadas" && st !== "lancada") return false;
 
   const q = estado.buscaFila.trim().toLowerCase();
@@ -3600,13 +3600,14 @@ function montarFila() {
   const fila = estado.fila;
   const contar = (s) => fila.filter((n) => n.status === s).length;
   const qtdPendentes = contar("pendente") + contar("problema");
-  const qtdProcessando = contar("recebida") + contar("lida") + contar("drive");
+  const qtdProcessando = contar("recebida") + contar("lida") + contar("drive") + contar("processando");
   const qtdLancadas = contar("lancada");
 
-  // Hero soma em R$
-  const somaTotal = fila.reduce((acc, n) => acc + (typeof n.valor === "number" && !isNaN(n.valor) ? n.valor : 0), 0);
+  // Hero: total em fila = só pendentes + processando (lançadas ficam fora)
+  const emFila = fila.filter((n) => ["pendente", "problema", "recebida", "lida", "drive", "processando"].includes(n.status));
+  const somaTotal = emFila.reduce((acc, n) => acc + (typeof n.valor === "number" && !isNaN(n.valor) ? n.valor : 0), 0);
   $("heroValorTotal").textContent = somaTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  $("heroQtdNotas").textContent = `${fila.length} ${fila.length === 1 ? "nota" : "notas"}`;
+  $("heroQtdNotas").textContent = `${emFila.length} ${emFila.length === 1 ? "nota" : "notas"}`;
 
   $("resumo").innerHTML = [
     [fila.length, "Total"],
