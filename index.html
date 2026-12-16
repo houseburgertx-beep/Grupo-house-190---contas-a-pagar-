@@ -2,307 +2,2188 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Muse · Notas e Contas a Pagar — House 190</title>
-<meta name="description" content="Gerente joga a foto da nota, o Muse lê, organiza no Drive e lança a conta a pagar no Gestor da Takeat.">
-<meta name="theme-color" content="#0d0a08">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#C8131B">
+<title>Notas · Contas a Pagar — Grupo House 190</title>
+<meta name="description" content="Lançamento rápido de notas e contas a pagar das lojas House 190 integrado ao Google Drive e Takeat Gestor.">
+<link rel="icon" type="image/svg+xml" href="./takeat-icon.svg">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#0d0a08; --bg2:#17100b; --card:rgba(255,250,242,.97); --ink:#241708;
-  --muted:#8a7460; --line:#efe0cb; --brand:#e03e1a; --brand2:#ff8a1e; --gold:#ffb347;
-  --green:#1f9d63; --amber:#c47b08; --red:#d92d20; --r:24px;
-  --shadow:0 24px 60px rgba(0,0,0,.38),0 4px 16px rgba(0,0,0,.18);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font-family:"SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:
-   radial-gradient(1000px 520px at 90% -120px,rgba(255,138,30,.42),transparent 62%),
-   radial-gradient(800px 460px at -15% 180px,rgba(224,62,26,.34),transparent 60%),
-   radial-gradient(600px 400px at 50% 115%,rgba(255,179,71,.20),transparent 65%),
-   linear-gradient(180deg,var(--bg),var(--bg2) 420px,#f6ecdb 421px,#f6ecdb);
-  min-height:100vh}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
-  background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);background-size:26px 26px;
-  mask-image:linear-gradient(180deg,#000 0,transparent 420px)}
-.topo{position:relative;display:flex;align-items:center;gap:14px;max-width:720px;margin:0 auto;
-  padding:26px 20px 18px;color:#fff8ec}
-.topo h1{font-size:1.55rem;margin:0;letter-spacing:-.02em;font-weight:850;line-height:1.08}
-.topo p{margin:5px 0 0;color:#f0dcc0;font-size:.92rem}
-.avatar{border-radius:50%;object-fit:cover;background:#f6ead6;flex:none}
-.avatar--topo{width:62px;height:62px;border:3px solid rgba(255,248,236,.9);box-shadow:0 10px 28px rgba(0,0,0,.45)}
-.avatar--muse{width:78px;height:78px;border:3px solid #fff;box-shadow:0 12px 30px rgba(224,62,26,.28)}
-.avatar--rodape{width:34px;height:34px}
-.selo-ia{margin-left:auto;flex:none;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
-  color:#1c1108;background:linear-gradient(135deg,var(--gold),var(--brand2));padding:8px 12px;border-radius:999px;
-  box-shadow:0 8px 20px rgba(255,138,30,.4)}
-main{position:relative;max-width:720px;margin:0 auto;padding:8px 16px 110px;display:grid;gap:16px}
-.cartao{background:var(--card);border:1px solid rgba(255,255,255,.65);border-radius:var(--r);
-  padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(8px);
-  animation:sobe .55s cubic-bezier(.2,.8,.25,1) both}
-.cartao:nth-child(2){animation-delay:.06s}.cartao:nth-child(3){animation-delay:.12s}
-.cartao:nth-child(4){animation-delay:.18s}.cartao:nth-child(5){animation-delay:.24s}
-@keyframes sobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.cartao h2{margin:0 0 16px;font-size:1.12rem;letter-spacing:-.01em;display:flex;align-items:center;gap:11px}
-.passo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;flex:none;
-  background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:.92rem;font-weight:850;
-  box-shadow:0 8px 18px rgba(224,62,26,.35)}
-.muse-box{display:flex;gap:16px;align-items:flex-start;background:linear-gradient(150deg,#fffdf8,#fff1dd)}
-.muse-fala strong{font-size:1.05rem}
-.muse-fala p{margin:5px 0 0;line-height:1.55;color:#4a3420;font-size:.98rem}
-.etapas{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;font-size:.9rem}
-.etapas li{display:flex;gap:10px;align-items:center;color:var(--muted);transition:.25s}
-.etapas .bolinha{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;
-  border:2px solid var(--line);font-size:.7rem;background:#fff;font-weight:700}
-.etapas li.feita{color:var(--ink)}
-.etapas li.feita .bolinha{background:var(--green);border-color:var(--green);color:#fff}
-.etapas li.atual{color:var(--ink);font-weight:700}
-.etapas li.atual .bolinha{border-color:var(--brand2);color:var(--brand);box-shadow:0 0 0 4px rgba(255,138,30,.18)}
-.lojas{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
-.loja{position:relative;border:2px solid var(--line);background:#fff;border-radius:18px;padding:18px 8px 15px;
-  text-align:center;cursor:pointer;font:inherit;color:var(--ink);transition:.22s cubic-bezier(.2,.8,.25,1)}
-.loja::before{content:"HT";display:grid;place-items:center;width:44px;height:44px;margin:0 auto 9px;border-radius:13px;background:linear-gradient(145deg,#2a1a0e,#4a2c14);color:#ffb347;font-weight:850;font-size:.92rem;letter-spacing:.04em}
-.loja:nth-child(2)::before{content:"HE"}.loja:nth-child(3)::before{content:"FP"}.loja[aria-checked="true"]::before{background:rgba(255,255,255,.22);color:#fff}
-.loja strong{display:block;font-size:.96rem;line-height:1.22;letter-spacing:-.01em}
-.loja span{display:block;margin-top:4px;font-size:.73rem;color:var(--muted);line-height:1.3}
-.loja:active{transform:scale(.97)}
-.loja[aria-checked="true"]{border-color:transparent;color:#fff;
-  background:linear-gradient(150deg,var(--brand),var(--brand2));
-  box-shadow:0 16px 34px rgba(224,62,26,.42);transform:translateY(-3px)}
-.loja[aria-checked="true"] span{color:rgba(255,255,255,.85)}
-.loja[aria-checked="true"]::after{content:"✓";position:absolute;top:8px;right:10px;font-weight:900;font-size:.85rem}
-.upload{display:grid;justify-items:center;gap:6px;text-align:center;cursor:pointer;
-  border:2.5px dashed #e3b87e;border-radius:20px;padding:34px 18px;
-  background:linear-gradient(160deg,#fffdf8,#fff4e2);transition:.22s}
-.upload:active{transform:scale(.99);background:#ffedd6}
-.upload-icone{font-size:2.7rem;filter:drop-shadow(0 8px 14px rgba(224,62,26,.3))}
-.upload-titulo{font-weight:850;font-size:1.06rem;letter-spacing:-.01em}
-.upload-sub{font-size:.86rem;color:var(--muted)}
-.preview{margin:16px 0 0}
-.preview img{width:100%;max-height:400px;object-fit:contain;border-radius:18px;background:#efe3cf;
-  box-shadow:0 16px 36px rgba(36,23,8,.18)}
-.preview figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:.85rem;color:var(--muted)}
-form{display:grid;gap:14px}
-label{display:grid;gap:7px;font-size:.88rem;font-weight:700}
-input,select{font:inherit;font-weight:450;padding:14px 13px;border:1.5px solid var(--line);
-  border-radius:14px;background:#fff;color:var(--ink);width:100%;transition:.2s}
-input:focus,select:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 4px rgba(255,138,30,.18)}
-input[readonly]{background:#f6ead6;color:var(--muted)}
-.grade2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.check{display:flex;align-items:center;gap:10px;padding-top:28px}
-.check input{width:23px;height:23px;accent-color:var(--brand)}
-.ajuda{font-size:.88rem;color:var(--muted);line-height:1.55;margin:0 0 12px}
-.ajuda.centro{text-align:center;margin:10px 0 0}
-.ajuda a{color:var(--brand);font-weight:700;text-decoration:none}
-.btn{font:inherit;font-weight:800;border:0;border-radius:16px;cursor:pointer;padding:16px 18px;width:100%;transition:.2s}
-.btn:active{transform:scale(.98)}
-.btn--principal{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:1.08rem;
-  letter-spacing:-.01em;box-shadow:0 16px 34px rgba(224,62,26,.42);
-  position:sticky;bottom:14px;z-index:5;padding:19px 18px;border-radius:18px}
-.btn--principal:disabled{opacity:.55;box-shadow:none}
-.btn--fantasma{background:transparent;color:var(--brand);border:1.5px solid #f0cda3;margin-top:12px;padding:13px}
-.btn--mini{width:auto;padding:9px 13px;background:#f6ead6;color:var(--ink);font-size:.82rem;border-radius:11px}
-.resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
-.resumo div{background:linear-gradient(160deg,#fff,#fff6e8);border:1px solid var(--line);border-radius:15px;padding:12px 4px;text-align:center}
-.resumo b{display:block;font-size:1.25rem;letter-spacing:-.02em}
-.resumo span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-.fila{display:grid;gap:12px}
-.nota{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;box-shadow:0 8px 22px rgba(36,23,8,.07)}
-.nota-topo{display:flex;gap:12px;align-items:center}
-.nota-topo img{width:54px;height:54px;border-radius:12px;object-fit:cover;background:#efe3cf;flex:none}
-.nota-topo strong{display:block;line-height:1.3}
-.nota-topo span{font-size:.82rem;color:var(--muted)}
-.nota-valor{margin-left:auto;text-align:right;font-weight:900;font-size:1.08rem;white-space:nowrap;letter-spacing:-.02em}
-.status{display:inline-block;margin-top:11px;font-size:.76rem;font-weight:800;padding:6px 11px;border-radius:999px;background:#f6ead6;color:var(--amber)}
-.status--lancada{background:#dcf5e8;color:var(--green)}
-.status--pendente{background:#fdeeda;color:var(--amber)}
-.status--problema{background:#fde3e0;color:var(--red)}
-.nota-comentarios{list-style:none;margin:13px 0 0;padding:13px 0 0;border-top:1px dashed var(--line);display:grid;gap:10px}
-.nota-comentarios li{display:flex;gap:9px;font-size:.89rem;line-height:1.5;color:#4a3420}
-.nota-comentarios img{width:27px;height:27px;border-radius:50%;object-fit:cover;flex:none}
-.nota-acoes{display:flex;gap:8px;margin-top:12px}
-.nota-acoes .btn{padding:11px;font-size:.85rem}
-.cartao--discreto{background:rgba(251,243,228,.85);box-shadow:none}
-footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;display:flex;gap:10px;
-  align-items:center;color:var(--muted);font-size:.85rem}
-@media (max-width:430px){
-  .lojas{gap:8px}.loja{padding:15px 4px 12px}.loja strong{font-size:.85rem}
-  .resumo{grid-template-columns:repeat(2,1fr)}.selo-ia{display:none}
-  .topo h1{font-size:1.34rem}.cartao{padding:19px}
+:root {
+  --takeat-red: #c8131b;
+  --takeat-red-hover: #b00f16;
+  --takeat-red-soft: #fff1f2;
+  --gestor-red: #a82743;
+  --gestor-red-hover: #8d2038;
+  --gestor-soft: #faeff2;
+  --gestor-border: #e9ccd3;
+  --accent: var(--takeat-red);
+  --accent-hover: var(--takeat-red-hover);
+  --accent-soft: var(--takeat-red-soft);
+
+  --takeat-bg: #f4f5f7;
+  --takeat-card: #ffffff;
+  --takeat-border: #e6e8eb;
+  --takeat-border-dark: #d0d4dc;
+  --takeat-text-dark: #1f2428;
+  --takeat-text-muted: #6b7280;
+
+  --green: #059669;
+  --green-bg: #ecfdf5;
+  --green-border: #a7f3d0;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --amber-border: #fde68a;
+  --blue: #0b63ce;
+  --blue-bg: #eff6ff;
+  --blue-border: #bfdbfe;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --red-border: #fecaca;
 }
 
-/* ===== camada animada ===== */
-.topo h1{background:linear-gradient(90deg,#fff8ec,#ffb347,#ff8a1e,#fff8ec);background-size:220% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;animation:brilhoTexto 5s linear infinite}
-@keyframes brilhoTexto{to{background-position:220% 0}}
-.avatar--topo{animation:flutua 3.2s ease-in-out infinite}
-.avatar--muse{animation:flutua 3.8s ease-in-out infinite}
-@keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.muse-box{position:relative;overflow:hidden}
-.muse-box::after{content:"";position:absolute;inset:-40%;pointer-events:none;
-  background:conic-gradient(from 0deg,transparent 0 78%,rgba(255,138,30,.22) 88%,transparent 100%);
-  animation:gira 7s linear infinite}
-@keyframes gira{to{transform:rotate(360deg)}}
-.muse-box>*{position:relative;z-index:1}
-.upload-icone{animation:pulsa 1.8s ease-in-out infinite;display:inline-block}
-@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.upload{position:relative;overflow:hidden}
-.upload::before{content:"";position:absolute;inset:0;
-  background:linear-gradient(115deg,transparent 30%,rgba(255,179,71,.35) 50%,transparent 70%);
-  transform:translateX(-120%);animation:varre 3.4s ease-in-out infinite}
-@keyframes varre{55%,100%{transform:translateX(120%)}}
-.loja{overflow:hidden}
-.loja[aria-checked="true"]{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.045) translateY(-3px)}100%{transform:translateY(-3px)}}
-.btn--principal{background-size:200% 100%;animation:fluxo 3s linear infinite}
-@keyframes fluxo{to{background-position:200% 0}}
-.preview{position:relative}
-.preview::after{content:"";position:absolute;left:4%;right:4%;height:3px;border-radius:99px;top:8%;
-  background:linear-gradient(90deg,transparent,#ff8a1e,transparent);box-shadow:0 0 18px #ff8a1e;
-  animation:scan 2.2s ease-in-out infinite;pointer-events:none}
-@keyframes scan{0%,100%{top:6%}50%{top:90%}}
-.etapas li.atual .bolinha{animation:anel 1.6s ease-out infinite}
-@keyframes anel{0%{box-shadow:0 0 0 0 rgba(255,138,30,.45)}100%{box-shadow:0 0 0 12px rgba(255,138,30,0)}}
-.confete{position:fixed;inset:0;pointer-events:none;z-index:50}
-.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:60;opacity:0;
-  background:#1c1108;color:#fff3df;padding:14px 20px;border-radius:16px;font-weight:800;font-size:.95rem;
-  box-shadow:0 18px 40px rgba(0,0,0,.4);transition:.35s cubic-bezier(.2,1.4,.4,1);max-width:92vw;text-align:center}
-.toast.mostra{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #eceef2;
+  color: var(--takeat-text-dark);
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  justify-content: center;
+}
+
+/* Impede zoom automático no iPhone ao focar inputs */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ===== Shell Mobile Padrão Takeat ===== */
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--takeat-bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 16px 40px rgba(15, 23, 42, 0.08);
+}
+
+.app-shell.management-shell {
+  --accent: var(--gestor-red);
+  --accent-hover: var(--gestor-red-hover);
+  --accent-soft: var(--gestor-soft);
+  background: #f6f6f6;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ===== Header Takeat ===== */
+.tk-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #ffffff;
+  border-bottom: 1px solid #eaebed;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.tk-header-bar {
+  height: 54px;
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk-header-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  position: relative;
+}
+
+.tk-store-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 156px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #1f2428;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, transform .12s;
+}
+
+.tk-store-pill:hover {
+  border-color: #d1d5db;
+  color: var(--accent);
+}
+
+.tk-store-pill:active {
+  transform: scale(.96);
+}
+
+.tk-store-pill.sem-loja {
+  border-color: var(--gestor-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tk-store-pill svg:first-child {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.tk-store-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-store-chevron {
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+/* Dropdown de Lojas no Header */
+.tk-store-dropdown {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 7px);
+  width: 232px;
+  background: #ffffff;
+  border: 1px solid #eef0f3;
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+  z-index: 60;
+  animation: fadeZoom .15s ease-out;
+}
+
+@keyframes fadeZoom {
+  from { opacity: 0; transform: translateY(-4px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.tk-dropdown-caption {
+  display: block;
+  padding: 4px 8px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #9ca3af;
+}
+
+.tk-dropdown-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  text-align: left;
+  transition: background .12s, color .12s;
+}
+
+.tk-dropdown-item:hover {
+  background: #f9fafb;
+}
+
+.tk-dropdown-item[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.tk-dropdown-code {
+  font-size: 10px;
+  font-weight: 700;
+  color: #9ca3af;
+  background: #f3f4f6;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.tk-dropdown-item[aria-selected="true"] .tk-dropdown-code {
+  background: #ffffff;
+  color: var(--accent);
+}
+
+/* Logo Central NOTAS (estilo cursivo oficial Takeat) */
+.tk-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  transition: color .2s ease;
+  user-select: none;
+}
+
+.notas-logo-svg {
+  height: 23px;
+  width: auto;
+  display: block;
+}
+
+.tk-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.tk-icon-btn {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6b7280;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s, color .15s, transform .12s;
+}
+
+.tk-icon-btn:hover {
+  background: #f3f4f6;
+  color: var(--accent);
+}
+
+.tk-icon-btn:active {
+  transform: scale(.9);
+}
+
+.tk-icon-btn--accent {
+  color: var(--accent);
+}
+
+.giro-ativo svg {
+  animation: spin .75s linear infinite;
+  color: var(--accent);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== Conteúdo Principal ===== */
+.tk-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px calc(84px + env(safe-area-inset-bottom, 0px));
+  gap: 12px;
+}
+
+.aba-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: painelEntra .18s ease-out;
+}
+
+@keyframes painelEntra {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ===== Muse Animado (Limpo, Vivo e Integrado ao Takeat) ===== */
+.muse-card {
+  background: #ffffff;
+  border: 1px solid var(--takeat-border);
+  border-radius: 14px;
+  padding: 12px 13px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.muse-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.muse-palco {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  cursor: pointer;
+  animation: museFlutua 3.4s ease-in-out infinite;
+}
+
+@keyframes museFlutua {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.muse-anel {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid #f3d4da;
+  transition: border-color .25s ease;
+  pointer-events: none;
+}
+
+.muse-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f4f5f7;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+  display: block;
+}
+
+.muse-status-dot {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2.5px solid #ffffff;
+  transition: background .2s ease;
+}
+
+.muse-status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid #10b981;
+  opacity: 0;
+  animation: musePing 2.4s cubic-bezier(0, 0, .2, 1) infinite;
+}
+
+@keyframes musePing {
+  0% { transform: scale(.85); opacity: .75; }
+  75%, 100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* Estados animados do Muse */
+.muse-card[data-estado="ativo"] .muse-anel {
+  border-color: transparent;
+  border-top-color: var(--accent);
+  border-right-color: var(--gestor-red);
+  animation: spin .9s linear infinite;
+}
+
+.muse-card[data-estado="ativo"] .muse-status-dot {
+  background: var(--accent);
+}
+
+.muse-card[data-estado="ativo"] .muse-status-dot::after {
+  border-color: var(--accent);
+}
+
+.muse-card[data-estado="sucesso"] .muse-palco {
+  animation: museSalto .48s cubic-bezier(.22, 1.5, .36, 1);
+}
+
+.muse-card[data-estado="sucesso"] .muse-anel {
+  border-color: #10b981;
+}
+
+@keyframes museSalto {
+  0% { transform: scale(.92); }
+  55% { transform: translateY(-5px) scale(1.06); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.muse-card[data-estado="alerta"] .muse-palco {
+  animation: museShake .36s ease-in-out;
+}
+
+.muse-card[data-estado="alerta"] .muse-anel {
+  border-color: var(--red);
+}
+
+.muse-card[data-estado="alerta"] .muse-status-dot {
+  background: var(--red);
+}
+
+@keyframes museShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+.muse-fala {
+  min-width: 0;
+  flex: 1;
+}
+
+.muse-fala-topo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 2px;
+}
+
+.muse-fala-topo strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1f2428;
+}
+
+.muse-tag {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--gestor-red);
+  background: var(--gestor-soft);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.muse-ondas {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.muse-card[data-estado="ativo"] .muse-ondas {
+  display: inline-flex;
+}
+
+.muse-ondas i {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: ondaBarra .75s ease-in-out infinite;
+}
+
+.muse-ondas i:nth-child(2) { animation-delay: .15s; }
+.muse-ondas i:nth-child(3) { animation-delay: .3s; }
+
+@keyframes ondaBarra {
+  0%, 100% { height: 3px; opacity: .45; }
+  50% { height: 11px; opacity: 1; }
+}
+
+.muse-fala p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #4b5563;
+}
+
+.muse-fala p.texto-anim {
+  animation: textoFade .2s ease-out;
+}
+
+@keyframes textoFade {
+  from { opacity: .35; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Barra horizontal compacta das 4 etapas */
+.etapas {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid #f1f5f9;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.etapas li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #94a3b8;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.etapas .bolinha {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #94a3b8;
+  transition: all .2s ease;
+}
+
+.etapas li.feita {
+  color: #059669;
+  font-weight: 600;
+}
+
+.etapas li.feita .bolinha {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+.etapas li.atual {
+  color: var(--takeat-text-dark);
+  font-weight: 700;
+}
+
+.etapas li.atual .bolinha {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200, 19, 27, 0.12);
+}
+
+/* ===== Cartões Padrão Takeat ===== */
+.tk-panel {
+  background: #ffffff;
+  border: 1px solid var(--takeat-border);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.tk-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tk-section-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2428;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tk-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--gestor-soft);
+  color: var(--gestor-red);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tk-section-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+/* ===== 1. Seletor de Lojas ===== */
+.lojas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.loja {
+  position: relative;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 11px 6px 10px;
+  text-align: center;
+  cursor: pointer;
+  color: #1f2428;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: border-color .15s, background .15s, transform .12s;
+}
+
+.loja:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.loja:active {
+  transform: scale(.97);
+}
+
+.loja-sigla {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--gestor-soft);
+  color: var(--gestor-red);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s, color .15s;
+}
+
+.loja strong {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1f2428;
+}
+
+.loja span {
+  display: block;
+  font-size: 10px;
+  color: #64748b;
+  line-height: 1.25;
+}
+
+.loja[aria-checked="true"] {
+  border: 1.5px solid var(--takeat-red);
+  background: #fff5f5;
+}
+
+.loja[aria-checked="true"] .loja-sigla {
+  background: var(--takeat-red);
+  color: #ffffff;
+}
+
+.loja[aria-checked="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--takeat-red);
+}
+
+/* ===== 2. Captura de Foto / PDF ===== */
+.upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 22px 14px;
+  background: #f8fafc;
+  transition: border-color .15s, background .15s, transform .12s;
+}
+
+.upload:hover {
+  border-color: var(--gestor-red);
+  background: #fdfafb;
+}
+
+.upload:active {
+  transform: scale(.99);
+  background: var(--gestor-soft);
+}
+
+.upload-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--gestor-soft);
+  color: var(--gestor-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.upload-titulo {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2428;
+}
+
+.upload-sub {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.preview {
+  margin: 10px 0 0;
+  position: relative;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.preview img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  display: block;
+  background: #0f172a;
+}
+
+/* Linha óptica de leitura SOMENTE enquanto o OCR rápido está rodando */
+.preview.lendo-ocr::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  top: 8%;
+  background: linear-gradient(90deg, transparent, var(--takeat-red), transparent);
+  box-shadow: 0 0 10px var(--takeat-red);
+  animation: scan 1.9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes scan {
+  0%, 100% { top: 6%; }
+  50% { top: 84%; }
+}
+
+.preview-doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: #ffffff;
+}
+
+.preview-doc-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--gestor-soft);
+  color: var(--gestor-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.preview-doc-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.preview-doc-txt strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1f2428;
+}
+
+.preview-doc-txt span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.preview figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-top: 1px solid #f1f5f9;
+  font-size: 11.5px;
+  color: #475569;
+}
+
+.preview figcaption span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* ===== 3. Formulário Takeat & Conferência Opcional ===== */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dados-accordion {
+  background: #ffffff;
+  border: 1px solid var(--takeat-border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.dados-accordion > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2428;
+  user-select: none;
+}
+
+.dados-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.summary-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge-dados {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.badge-dados.lido {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.summary-chevron {
+  color: #94a3b8;
+  transition: transform .18s ease;
+}
+
+.dados-accordion[open] .summary-chevron {
+  transform: rotate(180deg);
+}
+
+.campos-opcionais {
+  padding: 0 14px 14px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ajuda {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+.ajuda.centro {
+  text-align: center;
+  margin: 2px 0 0;
+}
+
+label.tk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.tk-field input,
+.tk-field select {
+  width: 100%;
+  height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #d0d4dc;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1f2428;
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.tk-field input::placeholder {
+  color: #94a3b8;
+}
+
+.tk-field input:focus,
+.tk-field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200, 19, 27, 0.1);
+}
+
+.tk-field input[readonly] {
+  background: #f8fafc;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+
+.grade2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.check-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  margin-top: auto;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+
+.check-box input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--takeat-red);
+  margin: 0;
+}
+
+.drive-chip {
+  font-size: 11px;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* ===== Botões Takeat ===== */
+.btn {
+  border: 0;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background .15s, border-color .15s, transform .12s, opacity .15s;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(.985);
+}
+
+.btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.btn--principal {
+  width: 100%;
+  height: 48px;
+  background: var(--takeat-red);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(200, 19, 27, 0.22);
+}
+
+.btn--principal:hover:not(:disabled) {
+  background: var(--takeat-red-hover);
+}
+
+.btn--fantasma {
+  width: 100%;
+  height: 38px;
+  margin-top: 8px;
+  background: #ffffff;
+  color: var(--gestor-red);
+  border: 1px solid var(--gestor-border);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.btn--fantasma:hover {
+  background: var(--gestor-soft);
+}
+
+.btn--mini {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.btn--mini:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.btn--reenviar {
+  background: var(--gestor-red);
+  color: #ffffff;
+}
+
+.btn--reenviar:hover:not(:disabled) {
+  background: var(--gestor-red-hover);
+}
+
+/* Barra rápida do último envio na tela Lançar */
+.ultima-nota-bar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid var(--gestor-red);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ultima-nota-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ultima-nota-info small {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #94a3b8;
+}
+
+.ultima-nota-info strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ultima-nota-link {
+  border: 0;
+  background: var(--gestor-soft);
+  color: var(--gestor-red);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ===== Aba 2: Contas / Fila (Tema Oficial Takeat Gestor AccountsPayable) ===== */
+.management-theme {
+  --accent: var(--gestor-red);
+  --accent-hover: var(--gestor-red-hover);
+  --accent-soft: var(--gestor-soft);
+  color: #222222;
+}
+
+.payable-hero-card {
+  background: #ffffff;
+  border: 1px solid #f9d6dc;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.payable-hero-main {
+  background: #faeff2;
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin-bottom: 10px;
+}
+
+.payable-hero-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.payable-hero-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #9b2842;
+}
+
+.payable-hero-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a82743;
+  background: rgba(168, 39, 67, 0.1);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.payable-hero-amount {
+  font-size: 25px;
+  font-weight: 800;
+  color: #a82743;
+  letter-spacing: -0.4px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.resumo div {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 10px;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.resumo b {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumo span {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+/* Barra de filtros e busca Takeat Gestor */
+.payable-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.payable-status-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.payable-status-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.payable-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all .15s ease;
+}
+
+.payable-status-pill.active {
+  background: #a82743;
+  border-color: #a82743;
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(168, 39, 67, 0.2);
+}
+
+.payable-status-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.payable-status-pill.active .payable-status-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.payable-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.payable-search-bar {
+  position: relative;
+  flex: 1;
+}
+
+.payable-search-bar svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.payable-search-bar input {
+  width: 100%;
+  height: 38px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0 12px 0 33px;
+  font-size: 12.5px;
+  color: #1e293b;
+}
+
+.payable-search-bar input:focus {
+  outline: none;
+  border-color: #a82743;
+  box-shadow: 0 0 0 3px rgba(168, 39, 67, 0.1);
+}
+
+.payable-refresh-btn {
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #a82743;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.payable-refresh-btn:hover:not(:disabled) {
+  background: #faeff2;
+  border-color: #f9d6dc;
+}
+
+/* Lista de Cards de Contas */
+.fila {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nota {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left-width: 4px;
+  border-radius: 14px;
+  padding: 13px 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nota.borda--lancada { border-left-color: #10b981; }
+.nota.borda--recebida,
+.nota.borda--lida,
+.nota.borda--drive { border-left-color: #3b82f6; }
+.nota.borda--pendente { border-left-color: #f59e0b; }
+.nota.borda--problema { border-left-color: #ef4444; }
+
+.nota-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+
+.status--lancada {
+  background: var(--green-bg);
+  color: var(--green);
+  border-color: var(--green-border);
+}
+
+.status--recebida,
+.status--lida,
+.status--drive {
+  background: var(--blue-bg);
+  color: var(--blue);
+  border-color: var(--blue-border);
+}
+
+.status--pendente {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border-color: var(--amber-border);
+}
+
+.status--problema {
+  background: var(--red-bg);
+  color: var(--red);
+  border-color: var(--red-border);
+}
+
+.nota-valor {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+}
+
+.nota-topo {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+
+.nota-topo img {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.nota-doc {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--gestor-soft);
+  border: 1px solid var(--gestor-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--gestor-red);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.nota-titulo-box {
+  min-width: 0;
+  flex: 1;
+}
+
+.nota-titulo-box strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.nota-titulo-box span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.payable-card-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.payable-card-dates > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.payable-card-dates small {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+.payable-card-dates span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1e293b;
+  font-variant-numeric: tabular-nums;
+}
+
+.nota-comentarios {
+  list-style: none;
+  margin: 0;
+  padding: 8px 10px;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nota-comentarios li {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.nota-comentarios img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.nota-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.payable-empty-state {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 32px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+}
+
+.payable-empty-state strong {
+  font-size: 13.5px;
+  color: #1e293b;
+}
+
+.payable-empty-state p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ===== Aba 3: Central de Gestão & Pastas Drive (hub-management.css + takeat-connection.css) ===== */
+.hub-heading {
+  background: #ffffff;
+  border: 1px solid #e6e6e6;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.hub-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #3d3d3d;
+}
+
+.hub-heading p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #666666;
+  line-height: 1.45;
+}
+
+.hub-group-label {
+  margin: 2px 2px -4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #a82743;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.hub-management-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hub-management-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 132px;
+  padding: 13px;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .12s;
+}
+
+.hub-management-card:hover,
+.hub-management-card:active {
+  background: #faeff2;
+  border-color: #e9ccd3;
+}
+
+.hub-management-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: #a82743;
+  background: #faeff2;
+  margin-bottom: 10px;
+}
+
+.hub-management-card strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #292929;
+  line-height: 1.25;
+}
+
+.hub-management-card small {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #666666;
+  margin-top: 4px;
+}
+
+/* Card Conexão Oficial Takeat / Receptor Muse */
+.takeat-connection {
+  padding: 16px;
+  border: 1px solid #eadde1;
+  border-radius: 16px;
+  background: #faf8f9;
+  color: #292329;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.takeat-connection-title {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.takeat-connection-title > svg {
+  color: #a82743;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.takeat-connection-title strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.takeat-connection-title p {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #746971;
+}
+
+.takeat-connection-btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #a82743;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background .15s;
+}
+
+.takeat-connection-btn:hover:not(:disabled) {
+  background: #8d2038;
+}
+
+/* ===== Barra Inferior em Pílula Padrão Takeat (BottomNav) ===== */
+.tk-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  z-index: 45;
+  background: #ffffff;
+  border-top: 1px solid #eaebed;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.tk-bottom-inner {
+  height: 62px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.tk-nav-tab {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  padding: 10px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, transform .12s ease, padding .18s ease;
+}
+
+.tk-nav-tab:active {
+  transform: scale(.93);
+}
+
+.tk-nav-tab span.tk-nav-label {
+  display: none;
+}
+
+.tk-nav-tab[aria-selected="true"] {
+  background: var(--accent);
+  color: #ffffff;
+  padding: 9px 15px;
+  box-shadow: 0 2px 6px rgba(200, 19, 27, 0.22);
+}
+
+.tk-nav-tab[aria-selected="true"] span.tk-nav-label {
+  display: inline;
+}
+
+.tk-nav-badge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.tk-nav-tab[aria-selected="true"] .tk-nav-badge {
+  background: #ffffff;
+  color: var(--accent);
+}
+
+.tk-nav-tab[aria-selected="false"] .tk-nav-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--accent);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+}
+
+/* ===== Toast & Confete Discreto ===== */
+.confete {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 14px);
+  z-index: 90;
+  opacity: 0;
+  background: #1f2428;
+  color: #ffffff;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 12.5px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.24);
+  transition: opacity .25s ease, transform .25s cubic-bezier(.2, 1.3, .4, 1);
+  max-width: min(92vw, 440px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.toast.mostra {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 360px) {
+  .lojas { gap: 6px; }
+  .loja strong { font-size: 10.5px; }
+  .etapas li span:last-child { display: none; }
+  .etapas { display: flex; justify-content: space-around; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 </style>
 </head>
 <body>
-<header class="topo">
-  <img id="avatarTopo" class="avatar avatar--topo" alt="Muse">
-  <div>
-    <h1>Notas &amp; Contas a Pagar</h1>
-    <p>House 190 · escolhe a loja, joga a foto, eu lanço</p>
-  </div>
-  
-</header>
+<div class="app-shell" id="appShell">
+  <!-- Header Padrão Takeat com Logo NOTAS -->
+  <header class="tk-header safe-top">
+    <div class="tk-header-bar">
+      <div class="tk-header-left">
+        <button type="button" id="btnLojaHeader" class="tk-store-pill sem-loja" aria-haspopup="listbox" aria-expanded="false" title="Selecionar unidade House 190">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span id="headerLojaNome">Escolher loja</span>
+          <svg class="tk-store-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
 
-<main>
-  <!-- Muse comentando -->
-  <section class="cartao muse-box" aria-live="polite">
-    <img id="avatarMuse" class="avatar avatar--muse" alt="Muse">
-    <div class="muse-fala">
-      <strong>Muse</strong>
-      <p id="museComentario">Oi! Sou o Muse. Escolhe a loja, joga a foto da nota aqui que eu leio os dados, guardo a foto na pasta certa do Drive e lanço a conta a pagar no Gestor. Vou comentando cada etapa pra você acompanhar.</p>
-      <ol id="museEtapas" class="etapas"></ol>
+        <div id="menuLojasHeader" class="tk-store-dropdown" role="listbox" aria-label="Unidades House 190" hidden>
+          <span class="tk-dropdown-caption">Unidades House 190</span>
+          <div id="listaLojasDropdown"></div>
+        </div>
+      </div>
+
+      <div class="tk-brand" aria-label="Notas">
+        <svg class="notas-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80.96 24.9" fill="currentColor" role="img" aria-label="Notas">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M9.52 6.54L9.45 6.57L9.39 6.52L9.42 6.21L10.26 2.82L10.45 1.88L10.55 1.18L10.57 0.71L10.51 0.48L10.33 0.29L10.06 0.20L9.68 0.24L9.19 0.39L8.48 0.72L7.75 1.13L0.69 5.57L0.45 5.76L0.30 5.97L0.22 6.21L0.20 6.46L0.24 6.80L0.33 7.11L0.44 7.28L0.58 7.39L0.78 7.46L0.97 7.45L1.50 7.26L5.61 4.35L5.69 4.34L5.74 4.39L4.73 8.34L4.06 11.15L2.34 17.46L1.75 19.87L1.46 21.32L1.28 22.61L1.24 23.59L1.30 23.73L1.40 23.81L1.51 23.83L4.65 23.83L4.78 23.80L4.86 23.72L4.91 23.63L5.13 22.68L6.02 18.45L6.33 17.21L6.65 16.14L7.11 14.82L7.66 13.52L8.28 12.24L8.89 11.17L9.66 9.96L10.62 8.66L11.54 7.58L12.53 6.57L13.58 5.66L14.68 4.85L15.84 4.14L16.35 3.87L16.66 3.77L16.89 3.79L17.03 3.93L17.13 4.22L17.14 4.58L17.07 4.93L16.51 6.84L16.14 8.31L15.78 10.08L15.47 11.91L15.20 14.04L15.03 15.89L14.92 18.00L14.90 19.82L14.95 20.99L15.05 21.82L15.23 22.69L15.45 23.34L15.77 23.90L16.12 24.30L16.32 24.45L16.56 24.57L17.03 24.69L17.53 24.68L18.04 24.54L18.63 24.25L19.36 23.80L20.11 23.25L21.13 22.42L23.33 20.43L23.42 20.48L23.74 21.46L24.14 22.22L24.65 22.89L25.22 23.42L25.81 23.80L26.17 23.96L26.57 24.09L27.34 24.24L28.28 24.27L29.00 24.19L29.68 24.03L30.55 23.68L31.19 23.30L31.80 22.84L32.57 22.11L33.12 21.45L33.73 20.61L34.40 20.63L34.90 20.58L35.51 20.43L36.24 20.16L36.30 20.18L36.32 20.24L36.25 21.22L36.27 22.06L36.37 22.62L36.55 23.18L36.78 23.60L37.07 23.91L37.43 24.12L37.92 24.25L38.47 24.27L39.13 24.18L39.79 23.98L40.49 23.67L41.25 23.23L42.11 22.65L42.88 22.05L44.08 21.03L44.16 21.09L44.30 21.94L44.45 22.46L44.65 22.94L44.88 23.33L45.16 23.68L45.48 23.94L45.83 24.12L46.28 24.24L46.88 24.27L47.61 24.19L48.25 24.02L48.87 23.76L49.61 23.34L50.30 22.85L50.83 22.40L51.73 21.54L51.79 21.56L51.81 21.61L51.81 22.23L51.87 22.78L51.96 23.19L52.08 23.54L52.24 23.81L52.42 24.01L52.64 24.15L52.90 24.24L53.23 24.27L53.54 24.24L53.91 24.13L54.36 23.92L54.92 23.60L55.50 23.21L57.00 22.07L57.07 22.12L57.18 22.41L57.35 22.72L57.68 23.11L58.24 23.52L58.94 23.86L59.79 24.09L60.88 24.25L61.71 24.27L62.58 24.14L63.31 23.91L64.16 23.55L65.10 23.05L66.04 22.47L66.86 21.89L67.89 21.09L68.62 20.57L70.90 19.19L71.87 18.54L72.32 18.17L72.73 17.78L73.09 17.35L73.38 16.92L73.44 16.91L73.57 16.99L73.74 17.02L74.27 17.08L74.81 17.06L75.17 17.01L75.70 16.88L76.04 16.75L76.66 16.39L77.06 16.03L77.39 15.60L80.71 10.15L80.76 9.99L80.74 9.84L80.64 9.65L80.45 9.40L80.29 9.27L80.11 9.19L79.87 9.13L79.42 9.16L76.29 13.81L76.17 13.87L76.02 13.88L75.74 13.78L75.57 13.64L75.48 13.50L75.44 13.33L75.46 13.18L78.33 8.48L78.34 8.21L78.22 7.89L78.15 7.81L78.01 7.74L77.66 7.69L77.17 7.75L74.05 12.39L73.82 12.46L73.55 12.39L73.37 12.26L73.26 12.12L73.20 11.93L73.22 11.76L76.10 7.02L76.08 6.85L75.99 6.63L75.84 6.38L75.70 6.26L75.53 6.18L75.25 6.12L74.59 6.12L71.20 11.70L71.03 12.01L70.91 12.34L70.79 13.03L70.78 13.38L70.84 13.91L70.91 14.26L71.08 14.76L71.31 15.24L71.57 15.65L71.56 15.72L71.12 16.31L70.60 16.78L70.18 17.06L68.52 18.02L67.95 18.44L67.91 18.50L67.01 19.17L66.95 19.15L66.93 19.08L67.10 18.43L67.13 17.88L67.07 17.52L66.91 17.15L66.71 16.86L66.41 16.53L65.11 15.26L64.44 14.51L63.99 13.89L63.68 13.29L63.74 13.21L64.60 13.08L65.39 12.86L65.99 12.59L66.48 12.27L66.84 11.91L67.05 11.51L67.11 11.25L67.14 10.97L67.12 10.79L67.06 10.62L66.89 10.41L66.64 10.28L66.14 10.17L65.70 10.16L64.73 10.21L64.02 10.30L63.23 10.48L62.65 10.68L62.26 10.86L61.91 11.07L61.31 11.57L60.99 11.91L60.77 12.20L60.55 12.57L60.41 12.88L60.24 13.52L60.20 13.85L60.20 14.30L60.29 15.08L60.39 15.54L60.55 16.04L60.54 16.11L58.78 18.00L57.41 19.36L56.83 19.87L56.41 20.18L56.07 20.37L55.79 20.45L55.72 20.43L55.66 20.32L55.60 19.93L55.61 19.51L55.69 18.87L56.23 16.07L57.24 11.45L57.27 11.29L57.25 11.16L57.19 11.08L57.10 11.02L56.29 10.77L55.52 10.59L54.84 10.51L54.14 10.50L53.27 10.56L52.55 10.67L51.85 10.84L50.75 11.22L49.58 11.78L48.49 12.47L47.50 13.27L46.98 13.76L46.50 14.28L45.98 14.92L45.59 15.49L45.17 16.18L44.87 16.78L44.61 17.40L44.37 18.12L42.82 19.49L41.57 20.49L40.76 21.04L40.53 21.13L40.37 21.13L40.25 21.09L40.17 21.02L40.08 20.67L40.03 19.99L40.11 19.37L40.32 18.27L40.65 16.89L41.79 12.52L41.86 12.49L43.36 12.45L44.21 12.40L45.04 12.29L45.62 12.16L45.99 12.02L46.27 11.82L46.37 11.69L46.76 11.01L46.76 10.90L46.69 10.78L46.61 10.72L46.50 10.69L42.33 10.88L42.25 10.84L42.25 10.77L42.69 9.36L44.26 4.77L44.22 4.57L44.10 4.45L44.01 4.40L43.59 4.40L43.05 4.46L42.64 4.56L42.26 4.70L41.64 5.03L41.34 5.28L41.06 5.55L40.49 6.25L40.10 6.89L39.72 7.70L39.17 9.14L38.57 10.91L37.14 11.08L36.90 11.18L36.75 11.35L36.68 11.59L36.68 11.89L36.75 12.15L36.88 12.35L37.02 12.47L37.18 12.55L37.38 12.59L37.93 12.63L37.98 12.66L37.99 12.72L36.86 17.39L36.13 18.07L35.64 18.48L35.20 18.75L35.13 18.75L35.09 18.70L35.10 18.63L35.49 17.96L35.72 17.42L35.91 16.81L35.99 16.26L36.01 15.61L35.93 15.05L35.77 14.53L35.54 14.05L35.31 13.73L35.03 13.45L34.68 13.22L34.29 13.06L33.86 12.95L33.38 12.90L32.74 12.92L32.22 12.99L31.75 13.11L31.33 13.30L30.97 13.55L30.63 13.91L30.36 14.31L30.16 14.75L30.03 15.22L29.97 15.79L29.99 16.28L30.08 16.83L30.25 17.38L30.50 17.94L30.77 18.41L31.09 18.84L31.53 19.31L32.05 19.73L32.06 19.83L31.47 20.44L30.90 20.85L30.25 21.16L29.96 21.24L29.63 21.28L29.29 21.28L29.01 21.24L28.69 21.14L28.44 21.03L28.13 20.84L27.84 20.59L27.62 20.36L27.43 20.09L27.17 19.55L27.01 18.88L26.94 18.09L26.98 17.13L27.13 16.21L27.35 15.43L27.70 14.59L28.09 13.92L28.50 13.40L28.97 12.93L29.51 12.52L30.01 12.22L30.67 11.93L31.40 11.72L32.21 11.60L33.17 11.55L33.51 11.29L33.61 11.16L33.66 11.01L33.70 10.63L33.66 10.45L33.51 10.27L33.29 10.18L32.88 10.16L32.07 10.19L30.72 10.34L29.98 10.49L29.27 10.68L28.43 10.97L27.79 11.25L27.18 11.57L26.61 11.92L26.08 12.32L25.59 12.75L25.04 13.33L24.64 13.85L24.20 14.54L23.91 15.13L23.67 15.75L23.47 16.41L23.34 17.09L23.22 18.01L20.45 20.66L20.03 20.94L19.80 21.02L19.62 21.05L19.42 20.98L19.25 20.77L19.09 20.38L18.98 19.89L18.91 19.23L18.87 18.52L18.92 16.87L19.14 14.79L19.60 11.76L20.13 8.82L21.17 3.46L21.35 2.37L21.40 1.89L21.36 1.48L21.24 1.07L21.06 0.73L20.79 0.46L20.40 0.27L19.95 0.20L19.32 0.23L18.30 0.39L17.68 0.55L16.82 0.87L15.85 1.31L15.10 1.72L14.31 2.23L13.46 2.84L12.56 3.54L11.89 4.13L11.05 4.92ZM60.61 18.61L61.45 17.79L61.52 17.77L61.57 17.80L62.40 18.86L62.79 19.40L63.15 20.01L63.37 20.45L63.50 20.84L63.58 21.27L63.57 21.68L63.47 21.94L63.26 22.16L62.83 22.38L62.33 22.51L61.69 22.57L61.15 22.53L60.60 22.39L60.10 22.18L59.68 21.90L59.34 21.56L59.18 21.28L59.09 20.95L59.09 20.65L59.18 20.35L59.35 20.04L59.61 19.70ZM48.83 21.26L48.64 21.20L48.45 21.09L48.30 20.93L48.19 20.75L48.06 20.41L47.97 20.06L47.89 19.28L47.96 18.45L48.13 17.68L48.40 16.89L48.82 16.03L49.27 15.28L49.87 14.50L50.40 13.93L51.04 13.37L51.74 12.89L52.38 12.56L53.12 12.32L53.72 12.23L53.76 12.32L52.13 19.28L51.70 19.71L51.12 20.22L50.62 20.60L50.13 20.93L49.77 21.12L49.43 21.24L49.14 21.29ZM33.37 18.23L33.28 18.26L33.15 18.17L32.86 17.86L32.62 17.55L32.29 16.97L32.11 16.39L32.10 15.85L32.15 15.61L32.24 15.37L32.34 15.19L32.46 15.07L32.62 14.98L32.82 14.93L33.29 14.93L33.49 14.97L33.66 15.05L33.77 15.16L33.87 15.32L33.99 15.72L34.01 16.25L33.90 16.88L33.67 17.59Z"/>
+        </svg>
+      </div>
+
+      <div class="tk-header-right">
+        <button type="button" id="btnHeaderRefresh" class="tk-icon-btn" aria-label="Atualizar status das notas" title="Atualizar status">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button type="button" id="btnHeaderGestao" class="tk-icon-btn tk-icon-btn--accent" aria-label="Pastas do Drive e Conexão" title="Gestão e Conexão">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
     </div>
-  </section>
+  </header>
 
-  <!-- 1. Loja -->
-  <section class="cartao">
-    <h2><span class="passo">1</span> Qual é a loja?</h2>
-    <div class="lojas" id="lojas" role="radiogroup" aria-label="Loja"></div>
-  </section>
-
-  <!-- 2. Foto -->
-  <section class="cartao">
-    <h2><span class="passo">2</span> Foto da nota</h2>
-    <label class="upload" id="uploadBox">
-      <input type="file" id="fotoInput" accept="image/*,.pdf,.heic,.heif,.png,.jpg,.jpeg,.webp" hidden>
-      <span class="upload-icone" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#e03e1a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
-      <span class="upload-titulo">Tirar foto ou escolher da galeria</span>
-      <span class="upload-sub">Aceita tudo: foto, cupom, boleto, NF-e, recibo, fatura ou PDF — eu leio na hora</span>
-    </label>
-    <figure id="previewBox" class="preview" hidden>
-      <img id="previewImg" alt="Foto da nota enviada">
-      <figcaption>
-        <span id="previewNome"></span>
-        <button type="button" id="trocarFoto" class="btn btn--mini">Trocar foto</button>
-      </figcaption>
-    </figure>
-    <button type="button" id="btnExemplo" class="btn btn--fantasma">Ver um exemplo já lido pelo Muse</button>
-  </section>
-
-  <!-- 3. Dados -->
-  <section class="cartao">
-    <details><summary style="cursor:pointer;font-weight:800;font-size:1.02rem">Dados da nota (opcional — eu leio tudo)</summary>
-    <p class="ajuda">Não precisa preencher nada: escolhe a loja, joga a foto e envia. O Muse lê a nota e lança direto. Se quiser, confere e completa os dados abaixo.</p>
-    <form id="formNota" novalidate>
-      <label>Fornecedor
-        <input id="fFornecedor" type="text" placeholder="Ex.: Atacadão" autocomplete="off">
-      </label>
-      <div class="grade2">
-        <label>Valor (R$)
-          <input id="fValor" type="text" inputmode="decimal" placeholder="0,00">
-        </label>
-        <label>Vencimento
-          <input id="fVencimento" type="date">
-        </label>
+  <main class="tk-main">
+    <!-- Muse Animado: barra viva presente no fluxo operacional -->
+    <section class="muse-card" id="museCard" data-estado="pronto" aria-live="polite">
+      <div class="muse-row">
+        <div class="muse-palco" id="musePalco" role="button" tabindex="0" title="Toque para dica rápida do Muse" aria-label="Assistente Muse">
+          <span class="muse-anel"></span>
+          <img id="avatarMuse" class="muse-avatar" alt="Muse">
+          <span class="muse-status-dot"></span>
+        </div>
+        <div class="muse-fala">
+          <div class="muse-fala-topo">
+            <strong>Muse</strong>
+            <span class="muse-tag" id="museTag">Contas a Pagar</span>
+            <span class="muse-ondas" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <p id="museComentario">Selecione a loja e anexe a foto ou PDF da nota. Eu leio os dados, arquivando no Drive e lançando no Gestor.</p>
+        </div>
       </div>
-      <label>Categoria (centro de custo)
-        <select id="fCategoria"></select>
-      </label>
-      <label>Descrição
-        <input id="fDescricao" type="text" placeholder="Ex.: papel acoplado" autocomplete="off">
-      </label>
-      <div class="grade2">
-        <label>Conta no Gestor
-          <input id="fConta" type="text" value="Geral" readonly>
+      <ol id="museEtapas" class="etapas"></ol>
+    </section>
+
+    <!-- ================= ABA 1: LANÇAR NOTA ================= -->
+    <div id="abaLancar" class="aba-painel">
+      <!-- 1. Loja -->
+      <section class="tk-panel">
+        <div class="tk-section-head">
+          <h2 class="tk-section-title"><span class="tk-step-num">1</span> Unidade</h2>
+          <span class="tk-section-hint" id="lojaSelecionadaHint">Toque para escolher</span>
+        </div>
+        <div class="lojas" id="lojas" role="radiogroup" aria-label="Loja"></div>
+      </section>
+
+      <!-- 2. Foto ou PDF -->
+      <section class="tk-panel">
+        <div class="tk-section-head">
+          <h2 class="tk-section-title"><span class="tk-step-num">2</span> Documento da nota</h2>
+          <span class="tk-section-hint">Foto ou PDF</span>
+        </div>
+        <label class="upload" id="uploadBox">
+          <input type="file" id="fotoInput" accept="image/*,.pdf,.heic,.heif,.png,.jpg,.jpeg,.webp" hidden>
+          <span class="upload-icon-box" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <span class="upload-titulo">Tirar foto ou anexar arquivo</span>
+          <span class="upload-sub">Cupom, NF-e, boleto, recibo ou PDF — leitura automática</span>
         </label>
-        <label class="check">
-          <input id="fPago" type="checkbox">
-          <span>Já foi pago</span>
-        </label>
+
+        <figure id="previewBox" class="preview" hidden>
+          <img id="previewImg" alt="Foto da nota enviada">
+          <div id="previewDoc" class="preview-doc" hidden>
+            <div class="preview-doc-ico" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            </div>
+            <div class="preview-doc-txt">
+              <strong id="previewDocTipo">Documento pronto para envio</strong>
+              <span>Leitura completa no envio pro Drive</span>
+            </div>
+          </div>
+          <figcaption>
+            <span id="previewNome"></span>
+            <button type="button" id="trocarFoto" class="btn btn--mini">Trocar</button>
+          </figcaption>
+        </figure>
+
+        <button type="button" id="btnExemplo" class="btn btn--fantasma">Carregar exemplo lido pelo Muse</button>
+      </section>
+
+      <!-- 3. Conferência opcional + Envio -->
+      <form id="formNota" novalidate>
+        <details id="detalhesDados" class="dados-accordion">
+          <summary>
+            <span class="summary-left"><span class="tk-step-num">3</span> Conferência dos dados</span>
+            <span class="summary-right">
+              <span id="badgeDados" class="badge-dados">Automático</span>
+              <svg class="summary-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </summary>
+          <div class="campos-opcionais">
+            <p class="ajuda">Preenchimento opcional: se enviar direto, o Muse extrai fornecedor, valor, vencimento e classifica o centro de custo.</p>
+            <label class="tk-field">Fornecedor
+              <input id="fFornecedor" type="text" placeholder="Ex.: Atacadão" autocomplete="off">
+            </label>
+            <div class="grade2">
+              <label class="tk-field">Valor (R$)
+                <input id="fValor" type="text" inputmode="decimal" placeholder="0,00">
+              </label>
+              <label class="tk-field">Vencimento
+                <input id="fVencimento" type="date">
+              </label>
+            </div>
+            <label class="tk-field">Centro de custo (Takeat Gestor)
+              <select id="fCategoria"></select>
+            </label>
+            <label class="tk-field">Descrição / observação
+              <input id="fDescricao" type="text" placeholder="Ex.: papel acoplado" autocomplete="off">
+            </label>
+            <div class="grade2">
+              <label class="tk-field">Conta bancária
+                <input id="fConta" type="text" value="Geral" readonly>
+              </label>
+              <label class="check-box">
+                <input id="fPago" type="checkbox">
+                <span>Já foi pago</span>
+              </label>
+            </div>
+            <p class="drive-chip" id="destinoDrive"></p>
+          </div>
+        </details>
+
+        <button type="submit" class="btn btn--principal" id="btnEnviar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span id="btnEnviarTexto">Enviar e lançar no Gestor</span>
+        </button>
+        <p class="ajuda centro">Conta padrão <strong>Geral</strong> · forma de pagamento não obrigatória.</p>
+      </form>
+
+      <!-- Barra compacta de atalho para a última nota enviada -->
+      <div id="ultimaNotaBar" class="ultima-nota-bar" hidden>
+        <div class="ultima-nota-info">
+          <small>Último lançamento neste aparelho</small>
+          <strong id="ultimaNotaTexto">—</strong>
+        </div>
+        <button type="button" id="btnVerFilaRapido" class="ultima-nota-link">Ver Contas →</button>
       </div>
-      <p class="ajuda" id="destinoDrive"></p>
-      </details><button type="submit" class="btn btn--principal" id="btnEnviar">Enviar e lançar direto</button>
-      <p class="ajuda centro">Forma de pagamento não precisa. Conta sempre <strong>Geral</strong>.</p>
-    </form>
-  </section>
+    </div>
 
-  <!-- Acompanhamento -->
-  <section class="cartao">
-    <h2>Acompanhamento</h2>
-    <div class="resumo" id="resumo"></div>
-    <div id="fila" class="fila"></div>
-    <p id="filaVazia" class="ajuda centro">Nenhuma nota na fila ainda. A primeira que você enviar aparece aqui com o status de cada etapa.</p>
-  </section>
+    <!-- ================= ABA 2: CONTAS / FILA (Takeat Gestor) ================= -->
+    <div id="abaFila" class="aba-painel management-theme" hidden>
+      <section class="payable-hero-card">
+        <div class="payable-hero-main">
+          <div class="payable-hero-label-row">
+            <span class="payable-hero-label">Total registrado na fila</span>
+            <span class="payable-hero-badge" id="heroQtdNotas">0 notas</span>
+          </div>
+          <div class="payable-hero-amount" id="heroValorTotal">R$ 0,00</div>
+        </div>
+        <div class="resumo" id="resumo"></div>
+      </section>
 
-  <!-- Integração -->
-  <section class="cartao cartao--discreto">
-    <h2>Integração</h2>
-    <p class="ajuda">Este app é a porta de entrada. A leitura da nota, a guarda no Drive e o lançamento no Gestor são feitos pelo Muse — nenhum login ou senha fica guardado nesta página.</p>
-    <p class="ajuda"><strong>Enviar a nota agora:</strong> joga a foto na pasta da sua loja que o Muse pega em até 2 minutos, lê, guarda na pasta certa e prepara a conta.</p>
-    <p class="ajuda">
-      <a href="https://drive.google.com/drive/folders/1pUpGkGYc2hk-8US06MPT5CToTib7-zAA" target="_blank" rel="noopener">House Teixeira</a> ·
-      <a href="https://drive.google.com/drive/folders/1MjK_cY5WVGP0llqG8HdcKVlO0noRKRZ-" target="_blank" rel="noopener">House Eunápolis</a> ·
-      <a href="https://drive.google.com/drive/folders/1riRq5c9nLNb2WF1nTrzCSJE_aPMxHOIL" target="_blank" rel="noopener">House Food Park</a>
-    </p>
-    <label>Endpoint de envio (opcional)
-      <input id="fEndpoint" type="url" placeholder="https://…/notas" autocomplete="off">
-    </label>
-    <p class="ajuda" id="endpointStatus"></p>
-  </section>
-</main>
+      <section class="payable-toolbar">
+        <div class="payable-status-bar" id="filtrosFila" role="tablist" aria-label="Filtrar notas por situação">
+          <button type="button" class="payable-status-pill active" data-filtro="todas">Todas <span class="payable-status-count" id="cntTodas">0</span></button>
+          <button type="button" class="payable-status-pill" data-filtro="pendentes">Pendentes <span class="payable-status-count" id="cntPendentes">0</span></button>
+          <button type="button" class="payable-status-pill" data-filtro="processando">Processando <span class="payable-status-count" id="cntProcessando">0</span></button>
+          <button type="button" class="payable-status-pill" data-filtro="lancadas">Lançadas <span class="payable-status-count" id="cntLancadas">0</span></button>
+        </div>
 
-<footer>
-  <img id="avatarRodape" class="avatar avatar--rodape" alt="">
-  <p>Muse cuida das notas das 3 lojas: House Teixeira · House Eunápolis · House Food Park</p>
-</footer>
+        <div class="payable-search-row">
+          <div class="payable-search-bar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="fBuscaFila" type="search" placeholder="Buscar fornecedor, loja ou categoria…" autocomplete="off">
+          </div>
+          <button type="button" id="btnAtualizarStatus" class="payable-refresh-btn" hidden>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <span>Atualizar</span>
+          </button>
+        </div>
+      </section>
+
+      <div id="fila" class="fila"></div>
+
+      <div id="filaVazia" class="payable-empty-state">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a82743" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <strong>Nenhuma nota encontrada</strong>
+        <p>As notas enviadas por este aparelho aparecem aqui com valor, centro de custo e andamento.</p>
+      </div>
+    </div>
+
+    <!-- ================= ABA 3: GESTÃO & PASTAS DRIVE ================= -->
+    <div id="abaGestao" class="aba-painel management-theme" hidden>
+      <section class="hub-heading">
+        <h2>Central de Notas &amp; Drive</h2>
+        <p>Acesso rápido às pastas oficiais das 3 unidades no Google Drive e configuração do receptor do Muse.</p>
+      </section>
+
+      <h3 class="hub-group-label">Pastas das Unidades (Google Drive)</h3>
+      <div class="hub-management-grid">
+        <a class="hub-management-card" href="https://drive.google.com/drive/folders/1pUpGkGYc2hk-8US06MPT5CToTib7-zAA" target="_blank" rel="noopener noreferrer">
+          <span class="hub-management-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <strong>House Teixeira</strong>
+          <small>Abrir pasta HOUSE TEIXEIRA organizada por mês e semana</small>
+        </a>
+
+        <a class="hub-management-card" href="https://drive.google.com/drive/folders/1MjK_cY5WVGP0llqG8HdcKVlO0noRKRZ-" target="_blank" rel="noopener noreferrer">
+          <span class="hub-management-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <strong>House Eunápolis</strong>
+          <small>Abrir pasta HOUSE EUNÁPOLIS com notas classificadas</small>
+        </a>
+
+        <a class="hub-management-card" href="https://drive.google.com/drive/folders/1riRq5c9nLNb2WF1nTrzCSJE_aPMxHOIL" target="_blank" rel="noopener noreferrer">
+          <span class="hub-management-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <strong>House Food Park</strong>
+          <small>Abrir pasta FPARK TEIXEIRA no Google Drive</small>
+        </a>
+
+        <button type="button" id="btnCardExemplo" class="hub-management-card">
+          <span class="hub-management-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>
+          </span>
+          <strong>Simular Nota Lida</strong>
+          <small>Preencher exemplo real (Atacadão · R$ 85,00) para demonstração</small>
+        </button>
+      </div>
+
+      <section class="takeat-connection">
+        <div class="takeat-connection-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div>
+            <strong>Conexão Receptor Muse &amp; Takeat Gestor</strong>
+            <p>Nenhum login ou senha da Takeat fica salvo nesta página. O processamento roda no receptor oficial do Grupo House 190.</p>
+          </div>
+        </div>
+
+        <label class="tk-field">Endpoint do receptor (Apps Script)
+          <input id="fEndpoint" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+        </label>
+
+        <label class="tk-field">PIN / chave da loja (opcional)
+          <input id="fChave" type="password" placeholder="Somente se exigido pelo receptor" autocomplete="off">
+        </label>
+
+        <button type="button" id="btnTestarConexao" class="takeat-connection-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Testar conexão com receptor</span>
+        </button>
+
+        <p class="ajuda" id="endpointStatus" style="margin:0"></p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Barra Inferior em Pílula Padrão Takeat -->
+  <nav class="tk-bottom-nav safe-bottom" aria-label="Navegação principal">
+    <div class="tk-bottom-inner">
+      <button type="button" class="tk-nav-tab" data-nav="lancar" aria-selected="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span class="tk-nav-label">Lançar</span>
+      </button>
+
+      <button type="button" class="tk-nav-tab" data-nav="fila" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/><line x1="7" y1="17" x2="11" y2="17"/></svg>
+        <span class="tk-nav-label">Contas</span>
+        <span id="navBadgeFila" class="tk-nav-badge" hidden>0</span>
+      </button>
+
+      <button type="button" class="tk-nav-tab" data-nav="gestao" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span class="tk-nav-label">Gestão</span>
+      </button>
+    </div>
+  </nav>
+</div>
 
 <script>
 // Configuração do app House Notas & Contas a Pagar.
 // NENHUM segredo, login ou senha entra aqui: esta página é pública.
-// O processamento real (ler a nota, guardar no Drive, lançar no Gestor
-// da Takeat) é feito pelo Muse, fora do navegador.
 window.APP_CONFIG = {
-  // Endpoint opcional que recebe a nota (JSON com os dados + foto em base64).
-  // Deixe vazio para a nota ficar na fila local como "pendente pro Muse".
-  // Também pode ser definido na própria tela, no cartão "Integração".
   endpointEnvio: "https://script.google.com/macros/s/AKfycbysEnOPPEf-QWCZlc8CQeOqY6kHS8NNoOd329Sk2WYluaalV2KW-Zyydaqnt7dQnWqo/exec",
 
   lojas: [
-    { id: "house-teixeira", nome: "House Teixeira", detalhe: "House 190 Hamburgueria", pastaDrive: "HOUSE TEIXEIRA" },
-    { id: "house-eunapolis", nome: "House Eunápolis", detalhe: "House 190 Eunápolis", pastaDrive: "HOUSE EUNÁPOLIS" },
-    { id: "house-food-park", nome: "House Food Park", detalhe: "Food Park Teixeira", pastaDrive: "FPARK TEIXEIRA" }
+    { id: "house-teixeira", sigla: "HT", nome: "House Teixeira", detalhe: "190 Hamburgueria", pastaDrive: "HOUSE TEIXEIRA" },
+    { id: "house-eunapolis", sigla: "HE", nome: "House Eunápolis", detalhe: "190 Eunápolis", pastaDrive: "HOUSE EUNÁPOLIS" },
+    { id: "house-food-park", sigla: "FP", nome: "House Food Park", detalhe: "Food Park TX", pastaDrive: "FPARK TEIXEIRA" }
   ],
 
-  // Centro de custo do Gestor da Takeat (conta sempre "Geral",
-  // forma de pagamento não é exigida).
   categorias: [
     "Insumos: Matéria Prima",
     "Insumos: Embalagem",
@@ -334,41 +2215,145 @@ window.APP_CONFIG = {
 
   contaGestor: "Geral"
 };
-
 </script>
 <script>
-// Avatar do Muse (imagem reduzida e embutida para o deploy estático não depender de binários).
+// Avatar do Muse embutido para deploy estático sem dependência externa.
 window.MUSE_AVATAR = "data:image/jpeg;base64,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";
-
 </script>
 <script>
 "use strict";
-/* House Notas & Contas a Pagar — porta de entrada do gerente.
-   O Muse é a IA principal do fluxo: ele comenta cada etapa aqui e faz o
-   processamento real (leitura da nota, Drive, Gestor da Takeat) fora desta
-   página, que não guarda nenhum login ou senha. */
 
 const CFG = window.APP_CONFIG || { lojas: [], categorias: [], contaGestor: "Geral", endpointEnvio: "" };
 const $ = (id) => document.getElementById(id);
 const CHAVE_FILA = "house-notas:fila:v1";
 const CHAVE_ENDPOINT = "house-notas:endpoint:v1";
+const CHAVE_PIN = "house-notas:pin:v1";
+const NOME_BANCO = "house-notas:arquivos:v1";
+const STORE_ARQUIVOS = "arquivos";
+const MAX_BYTES_ARQUIVO = 20 * 1024 * 1024;
+
+const arquivosMemoria = new Map();
 
 const estado = {
+  aba: "lancar",
+  filtroFila: "todas",
+  buscaFila: "",
   loja: null,
   fotoDataUrl: null,
+  fotoMiniatura: null,
   fotoNome: null,
+  fotoExt: "jpg",
+  ehDocumento: false,
   exemplo: false,
+  leituraCtrl: null,
+  leituraSeq: 0,
+  dicaIdx: 0,
+  camposEditados: new Set(),
+  reenviandoIds: new Set(),
   fila: carregarFila()
 };
+
+/* ---------- banco offline (IndexedDB) p/ fotos e PDFs ---------- */
+function abrirBanco() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error("IndexedDB indisponível")); return; }
+    const req = indexedDB.open(NOME_BANCO, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_ARQUIVOS)) {
+        db.createObjectStore(STORE_ARQUIVOS);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("Falha ao abrir banco local"));
+  });
+}
+async function salvarArquivoLocal(id, dataUrl) {
+  if (!id || !dataUrl) return;
+  arquivosMemoria.set(id, dataUrl);
+  try {
+    const db = await abrirBanco();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_ARQUIVOS, "readwrite");
+      tx.objectStore(STORE_ARQUIVOS).put(dataUrl, id);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  } catch { /* fallback em memória */ }
+}
+async function lerArquivoLocal(id) {
+  if (!id) return null;
+  if (arquivosMemoria.has(id)) return arquivosMemoria.get(id);
+  try {
+    const db = await abrirBanco();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(STORE_ARQUIVOS, "readonly");
+      const req = tx.objectStore(STORE_ARQUIVOS).get(id);
+      req.onsuccess = () => { db.close(); resolve(req.result || null); };
+      req.onerror = () => { db.close(); resolve(null); };
+    });
+  } catch {
+    return null;
+  }
+}
+async function removerArquivoLocal(id) {
+  if (!id) return;
+  arquivosMemoria.delete(id);
+  try {
+    const db = await abrirBanco();
+    await new Promise((resolve) => {
+      const tx = db.transaction(STORE_ARQUIVOS, "readwrite");
+      tx.objectStore(STORE_ARQUIVOS).delete(id);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); resolve(); };
+    });
+  } catch { /* ignora */ }
+}
 
 /* ---------- utilidades ---------- */
 function carregarFila() {
   try { return JSON.parse(localStorage.getItem(CHAVE_FILA)) || []; }
   catch { return []; }
 }
+function serializarNotaParaStorage(nota) {
+  const copia = { ...nota };
+  delete copia.foto;
+  return copia;
+}
 function salvarFila() {
-  try { localStorage.setItem(CHAVE_FILA, JSON.stringify(estado.fila)); }
-  catch { /* foto grande demais: mantém só em memória */ }
+  try {
+    const leve = estado.fila.map(serializarNotaParaStorage);
+    localStorage.setItem(CHAVE_FILA, JSON.stringify(leve));
+  } catch {
+    try {
+      const semMini = estado.fila.map((n) => {
+        const c = serializarNotaParaStorage(n);
+        delete c.miniatura;
+        return c;
+      });
+      localStorage.setItem(CHAVE_FILA, JSON.stringify(semMini));
+    } catch { /* mantém em memória */ }
+  }
+}
+async function migrarFilaLegada() {
+  let alterou = false;
+  for (const nota of estado.fila) {
+    if (nota.foto) {
+      if (nota.status === "pendente" || nota.status === "problema") {
+        await salvarArquivoLocal(nota.id, nota.foto);
+        nota.temArquivoOffline = true;
+      }
+      if (!nota.miniatura && /^data:image\//i.test(nota.foto)) {
+        nota.miniatura = nota.foto;
+      }
+      if (!nota.ext) {
+        nota.ext = /^data:application\/pdf/i.test(nota.foto) ? "pdf" : "jpg";
+      }
+      delete nota.foto;
+      alterou = true;
+    }
+  }
+  if (alterou) salvarFila();
 }
 function moeda(v) {
   const n = typeof v === "number" ? v : parseValor(v);
@@ -382,157 +2367,396 @@ function parseValor(txt) {
   return isNaN(n) ? null : n;
 }
 function dataBR(iso) {
-  if (!iso) return "—";
+  if (!iso) return "A definir";
   const [a, m, d] = iso.split("-");
   return d && m && a ? `${d}/${m}/${a}` : iso;
 }
 function nomeArquivoDrive(categoria) {
-  // Padrão já usado nas pastas: "Embalagem-Ok", "Matéria prima-Ok", "Bebidas-Ok".
   const parte = (categoria || "").split(":").pop().trim();
   const mapa = { "Matéria Prima": "Matéria prima", "Bebida": "Bebidas" };
   return `${mapa[parte] || parte || "Nota"}-Ok`;
 }
-function destinoDrive(loja, vencimentoISO, categoria) {
+function destinoDrive(loja, vencimentoISO, categoria, ext) {
   if (!loja) return "";
   const meses = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
   const base = vencimentoISO ? new Date(vencimentoISO + "T12:00:00") : new Date();
-  const mes = meses[base.getMonth()];
-  const dia = base.getDate();
+  const dataValida = isNaN(base.getTime()) ? new Date() : base;
+  const mes = meses[dataValida.getMonth()];
+  const dia = dataValida.getDate();
   const ini = dia - ((dia - 1) % 7);
-  const fim = Math.min(ini + 6, new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate());
+  const fim = Math.min(ini + 6, new Date(dataValida.getFullYear(), dataValida.getMonth() + 1, 0).getDate());
   const semana = `${String(ini).padStart(2, "0")} a ${String(fim).padStart(2, "0")}`;
-  return `Drive: ${loja.pastaDrive} → ${mes} → semana ${semana} → ${nomeArquivoDrive(categoria)}.jpg`;
+  const sufixoExt = (ext || estado.fotoExt || "jpg").replace(/^\./, "").toLowerCase();
+  return `Drive: ${loja.pastaDrive} → ${mes} → semana ${semana} → ${nomeArquivoDrive(categoria)}.${sufixoExt}`;
 }
 function escapar(txt) {
   return String(txt ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+function obterEndpoint() {
+  return ($("fEndpoint").value || CFG.endpointEnvio || "").trim();
+}
+function obterChave() {
+  return ($("fChave")?.value || "").trim();
+}
 
-/* ---------- Muse comentando ---------- */
-const ETAPAS = ["Recebi a nota", "Li os dados", "Guardei no Drive", "Lancei no Gestor"];
-function museDiz(texto, etapaAtual) {
-  $("museComentario").textContent = texto;
+/* ---------- Muse Animado & Etapas ---------- */
+const ETAPAS = ["Recebida", "Leitura", "Drive", "Gestor"];
+const DICAS_MUSE = [
+  "Dica: pode enviar a foto direto sem abrir a conferência — eu leio valor, fornecedor e centro de custo.",
+  "Dica: boletos e notas em PDF também entram direto e vão para a pasta da semana no Google Drive.",
+  "Dica: se a internet oscilar na loja, a nota fica salva no aparelho com botão para reenviar."
+];
+
+function museDiz(texto, etapaAtual, humor = "pronto", tag = "Contas a Pagar") {
+  const card = $("museCard");
+  const p = $("museComentario");
+  if (card) card.dataset.estado = humor;
+  if ($("museTag")) $("museTag").textContent = tag;
+  if (p) {
+    p.classList.remove("texto-anim");
+    void p.offsetWidth;
+    p.textContent = texto;
+    p.classList.add("texto-anim");
+  }
   $("museEtapas").innerHTML = ETAPAS.map((nome, i) => {
     const classe = etapaAtual == null ? "" : i < etapaAtual ? "feita" : i === etapaAtual ? "atual" : "";
     const marca = etapaAtual != null && i < etapaAtual ? "✓" : i + 1;
-    return `<li class="${classe}"><span class="bolinha">${marca}</span>${nome}</li>`;
+    return `<li class="${classe}"><span class="bolinha">${marca}</span><span>${nome}</span></li>`;
   }).join("");
 }
 
-/* ---------- lojas ---------- */
+function atualizarBadgeDados(modo) {
+  const b = $("badgeDados");
+  if (!b) return;
+  if (modo === "lido") {
+    b.textContent = "Lido ✓";
+    b.className = "badge-dados lido";
+  } else if (modo === "editado") {
+    b.textContent = "Preenchido";
+    b.className = "badge-dados";
+  } else {
+    b.textContent = "Automático";
+    b.className = "badge-dados";
+  }
+}
+
+/* ---------- Navegação entre Abas (BottomNav Takeat) ---------- */
+function mudarAba(novaAba) {
+  estado.aba = novaAba;
+  $("abaLancar").hidden = novaAba !== "lancar";
+  $("abaFila").hidden = novaAba !== "fila";
+  $("abaGestao").hidden = novaAba !== "gestao";
+
+  $("appShell").classList.toggle("management-shell", novaAba !== "lancar");
+  document.querySelectorAll("[data-nav]").forEach((btn) => {
+    btn.setAttribute("aria-selected", String(btn.dataset.nav === novaAba));
+  });
+  fecharDropdownLoja();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- Lojas (Cards + Pill do Header) ---------- */
+function siglaLoja(loja) {
+  if (loja.sigla) return loja.sigla;
+  return loja.nome.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+}
+
+function selecionarLoja(lojaId) {
+  const loja = CFG.lojas.find((l) => l.id === lojaId);
+  if (!loja) return;
+  estado.loja = loja;
+
+  document.querySelectorAll(".loja").forEach((b) => {
+    b.setAttribute("aria-checked", String(b.dataset.loja === loja.id));
+  });
+  document.querySelectorAll("[data-drop-loja]").forEach((b) => {
+    b.setAttribute("aria-selected", String(b.dataset.dropLoja === loja.id));
+  });
+
+  $("headerLojaNome").textContent = loja.nome;
+  $("btnLojaHeader").classList.remove("sem-loja");
+  $("lojaSelecionadaHint").textContent = loja.pastaDrive;
+
+  if (!estado.fotoDataUrl && !estado.exemplo) {
+    museDiz(`Unidade ${loja.nome} selecionada. Agora fotografe ou anexe o PDF da nota.`, 0, "pronto", loja.nome);
+  }
+  atualizarDestino();
+  fecharDropdownLoja();
+}
+
+function fecharDropdownLoja() {
+  $("menuLojasHeader").hidden = true;
+  $("btnLojaHeader").setAttribute("aria-expanded", "false");
+}
+
 function montarLojas() {
   $("lojas").innerHTML = CFG.lojas.map((loja) => `
-    <button type="button" class="loja" role="radio" aria-checked="false" data-loja="${loja.id}">
-      <strong>${escapar(loja.nome)}</strong><span>${escapar(loja.detalhe)}</span>
+    <button type="button" class="loja" role="radio" aria-checked="false" data-loja="${escapar(loja.id)}">
+      <span class="loja-sigla">${escapar(siglaLoja(loja))}</span>
+      <strong>${escapar(loja.nome)}</strong>
+      <span>${escapar(loja.detalhe)}</span>
     </button>`).join("");
+
+  $("listaLojasDropdown").innerHTML = CFG.lojas.map((loja) => `
+    <button type="button" class="tk-dropdown-item" role="option" aria-selected="false" data-drop-loja="${escapar(loja.id)}">
+      <span>${escapar(loja.nome)}</span>
+      <span class="tk-dropdown-code">${escapar(siglaLoja(loja))}</span>
+    </button>`).join("");
+
   $("lojas").addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-loja]");
+    if (btn) selecionarLoja(btn.dataset.loja);
+  });
+
+  $("btnLojaHeader").addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const abrir = $("menuLojasHeader").hidden;
+    $("menuLojasHeader").hidden = !abrir;
+    $("btnLojaHeader").setAttribute("aria-expanded", String(abrir));
+  });
+
+  $("listaLojasDropdown").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-drop-loja]");
     if (!btn) return;
-    estado.loja = CFG.lojas.find((l) => l.id === btn.dataset.loja);
-    document.querySelectorAll(".loja").forEach((b) => b.setAttribute("aria-checked", String(b === btn)));
-    museDiz(`Beleza, nota da ${estado.loja.nome}. Agora joga a foto da nota aqui embaixo que eu já leio.`, 0);
-    atualizarDestino();
+    selecionarLoja(btn.dataset.dropLoja);
+  });
+
+  document.addEventListener("click", (ev) => {
+    if (!$("menuLojasHeader").hidden && !ev.target.closest(".tk-header-left")) {
+      fecharDropdownLoja();
+    }
   });
 }
 
-/* ---------- foto ---------- */
+/* ---------- Foto / PDF / HEIC ---------- */
+function detectarExtensao(arquivo) {
+  const nome = (arquivo?.name || "").toLowerCase();
+  const tipo = (arquivo?.type || "").toLowerCase();
+  if (tipo === "application/pdf" || nome.endsWith(".pdf")) return "pdf";
+  if (tipo === "image/heic" || nome.endsWith(".heic")) return "heic";
+  if (tipo === "image/heif" || nome.endsWith(".heif")) return "heif";
+  if (tipo === "image/png" || nome.endsWith(".png")) return "png";
+  if (tipo === "image/webp" || nome.endsWith(".webp")) return "webp";
+  return "jpg";
+}
+function lerComoDataUrl(arquivo) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(fr.error || new Error("Não foi possível ler o arquivo"));
+    fr.readAsDataURL(arquivo);
+  });
+}
+function renderizarCanvasJpeg(img, maxPx, qualidade) {
+  const escala = Math.min(1, maxPx / Math.max(img.width || 1, img.height || 1));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.width * escala));
+  canvas.height = Math.max(1, Math.round(img.height * escala));
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", qualidade);
+}
 function reduzirFoto(arquivo) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(arquivo);
     img.onload = () => {
-      const max = 1400;
-      const escala = Math.min(1, max / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * escala);
-      canvas.height = Math.round(img.height * escala);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.82));
+      try {
+        const foto = renderizarCanvasJpeg(img, 1400, 0.82);
+        const miniatura = renderizarCanvasJpeg(img, 160, 0.65);
+        URL.revokeObjectURL(url);
+        resolve({ foto, miniatura });
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
     };
-    img.onerror = reject;
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Formato de imagem não decodificável pelo navegador"));
+    };
     img.src = url;
   });
 }
-// Trecho para o app (arquivo único): chamar em aoEscolherFoto após o preview,
-// sem travar o botão Enviar. PDF entra direto (sem passar por Image/canvas).
-async function lerNotaRapido() {
-  const endpoint = ($("fEndpoint").value || CFG.endpointEnvio || "").trim();
-  if (!endpoint || !estado.fotoDataUrl) return;
+function abortarLeitura() {
+  estado.leituraSeq += 1;
+  $("previewBox")?.classList.remove("lendo-ocr");
+  if (estado.leituraCtrl) {
+    try { estado.leituraCtrl.abort(); } catch { /* ignora */ }
+    estado.leituraCtrl = null;
+  }
+}
+function limparCamposOpcionais() {
+  $("fFornecedor").value = "";
+  $("fValor").value = "";
+  $("fVencimento").value = "";
+  $("fCategoria").value = "";
+  $("fDescricao").value = "";
+  $("fPago").checked = false;
+  estado.camposEditados.clear();
+  atualizarBadgeDados("auto");
+}
+function limparArquivoSelecionado() {
+  estado.fotoDataUrl = null;
+  estado.fotoMiniatura = null;
+  estado.fotoNome = null;
+  estado.fotoExt = "jpg";
+  estado.ehDocumento = false;
+  estado.exemplo = false;
+  $("fotoInput").value = "";
+  $("previewImg").removeAttribute("src");
+  $("previewImg").hidden = false;
+  $("previewDoc").hidden = true;
+  $("previewBox").classList.remove("lendo-ocr");
+  $("previewBox").hidden = true;
+}
+function mostrarPreview(rotuloDoc) {
+  $("previewNome").textContent = estado.fotoNome || "";
+  if (estado.ehDocumento) {
+    $("previewImg").hidden = true;
+    $("previewDocTipo").textContent = rotuloDoc || "Documento pronto para envio";
+    $("previewDoc").hidden = false;
+  } else {
+    $("previewDoc").hidden = true;
+    $("previewImg").src = estado.fotoDataUrl;
+    $("previewImg").hidden = false;
+  }
+  $("previewBox").hidden = false;
+}
+
+async function lerNotaRapido(seqAtual) {
+  const endpoint = obterEndpoint();
+  if (!endpoint || !estado.fotoDataUrl) {
+    museDiz("Arquivo anexado. Toque em Enviar para registrar na fila deste aparelho.", 1, "pronto");
+    return;
+  }
   const inicio = Date.now();
-  museDiz("Lendo a nota… pode enviar direto se quiser, eu preencho aqui em segundos.", 1);
+  const ctrl = new AbortController();
+  estado.leituraCtrl = ctrl;
+  if (!estado.ehDocumento) $("previewBox").classList.add("lendo-ocr");
+  museDiz("Lendo os dados da nota… se preferir, pode tocar em Enviar direto sem esperar.", 1, "ativo", "Lendo nota");
+  const timer = setTimeout(() => ctrl.abort(), 25000);
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 25000);
+    const payload = { acao: "ler", foto: estado.fotoDataUrl, fotoNome: estado.fotoNome };
+    const chave = obterChave();
+    if (chave) payload.chave = chave;
     const resp = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ acao: "ler", foto: estado.fotoDataUrl }),
+      body: JSON.stringify(payload),
       signal: ctrl.signal
     });
-    clearTimeout(timer);
+    if (seqAtual !== estado.leituraSeq) return;
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
     const r = await resp.json();
-    if (!r.ok || !r.dados) throw new Error(r.erro || "sem dados");
+    if (seqAtual !== estado.leituraSeq) return;
+    if (!r || !r.ok || !r.dados) throw new Error((r && r.erro) || "sem dados");
     const d = r.dados;
-    if (d.fornecedor) $("fFornecedor").value = d.fornecedor;
-    if (d.valor) $("fValor").value = d.valor.toFixed(2).replace(".", ",");
-    if (d.vencimento) $("fVencimento").value = d.vencimento;
-    if (d.categoria) $("fCategoria").value = d.categoria;
-    if (d.descricao) $("fDescricao").value = d.descricao;
-    $("fPago").checked = !!d.jaPago;
-    document.querySelector("details")?.setAttribute("open", "");
+    if (d.fornecedor && !estado.camposEditados.has("fFornecedor")) $("fFornecedor").value = d.fornecedor;
+    if (d.valor != null && !isNaN(Number(d.valor)) && !estado.camposEditados.has("fValor")) {
+      $("fValor").value = Number(d.valor).toFixed(2).replace(".", ",");
+    }
+    if (d.vencimento && !estado.camposEditados.has("fVencimento")) $("fVencimento").value = d.vencimento;
+    if (d.categoria && !estado.camposEditados.has("fCategoria")) {
+      const existe = Array.from($("fCategoria").options).some((o) => o.value === d.categoria);
+      if (existe) $("fCategoria").value = d.categoria;
+    }
+    if (d.descricao && !estado.camposEditados.has("fDescricao")) $("fDescricao").value = d.descricao;
+    if (d.jaPago != null && !estado.camposEditados.has("fPago")) $("fPago").checked = !!d.jaPago;
+    $("detalhesDados")?.setAttribute("open", "");
+    atualizarBadgeDados("lido");
     atualizarDestino();
     const seg = Math.max(1, Math.round((Date.now() - inicio) / 1000));
-    museDiz(`Li em ${seg}s: ${d.fornecedor || "fornecedor a confirmar"}${d.valor ? ", R$ " + d.valor.toFixed(2).replace(".", ",") : ""}. Confere e toca em Enviar.`, 2);
-  } catch (e) {
-    museDiz("Não consegui ler aqui na tela — sem problema: toca em Enviar que eu leio tudo no processamento.", 1);
+    const valorTxt = d.valor != null && !isNaN(Number(d.valor))
+      ? " · R$ " + Number(d.valor).toFixed(2).replace(".", ",")
+      : "";
+    museDiz(`Leitura concluída em ${seg}s: ${d.fornecedor || "fornecedor a confirmar"}${valorTxt}. Confira ou toque em Enviar.`, 2, "sucesso", "Dados lidos");
+  } catch {
+    if (seqAtual !== estado.leituraSeq) return;
+    museDiz("Pré-leitura indisponível agora — toque em Enviar que eu extraio tudo no servidor.", 1, "pronto", "Pronto p/ envio");
+  } finally {
+    clearTimeout(timer);
+    $("previewBox")?.classList.remove("lendo-ocr");
+    if (estado.leituraCtrl === ctrl) estado.leituraCtrl = null;
   }
 }
-
 
 async function aoEscolherFoto(arquivo) {
   if (!arquivo) return;
+  if (arquivo.size > MAX_BYTES_ARQUIVO) {
+    $("fotoInput").value = "";
+    museDiz("Esse arquivo ultrapassa 20 MB. Envie uma foto comum ou um PDF menor.", 0, "alerta", "Arquivo grande");
+    return;
+  }
+  abortarLeitura();
+  limparCamposOpcionais();
   estado.exemplo = false;
   estado.fotoNome = arquivo.name || "nota.jpg";
-  if (arquivo.type === "application/pdf") {
-    estado.fotoDataUrl = await new Promise((res, rej) => {
-      const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej;
-      fr.readAsDataURL(arquivo);
-    });
-    $("previewBox").hidden = true;
-  } else {
-    estado.fotoDataUrl = await reduzirFoto(arquivo);
-    $("previewImg").src = estado.fotoDataUrl;
-    $("previewNome").textContent = estado.fotoNome;
-    $("previewBox").hidden = false;
+  const extOriginal = detectarExtensao(arquivo);
+
+  try {
+    if (extOriginal === "pdf") {
+      estado.fotoDataUrl = await lerComoDataUrl(arquivo);
+      estado.fotoMiniatura = null;
+      estado.fotoExt = "pdf";
+      estado.ehDocumento = true;
+      mostrarPreview("Documento PDF pronto para envio");
+    } else {
+      try {
+        const { foto, miniatura } = await reduzirFoto(arquivo);
+        estado.fotoDataUrl = foto;
+        estado.fotoMiniatura = miniatura;
+        estado.fotoExt = "jpg";
+        estado.ehDocumento = false;
+        mostrarPreview();
+      } catch {
+        estado.fotoDataUrl = await lerComoDataUrl(arquivo);
+        estado.fotoMiniatura = null;
+        estado.fotoExt = extOriginal;
+        estado.ehDocumento = true;
+        mostrarPreview(`Imagem ${extOriginal.toUpperCase()} pronta para envio`);
+      }
+    }
+  } catch {
+    limparArquivoSelecionado();
+    museDiz("Não foi possível abrir esse arquivo. Tente fotografar novamente ou escolher outro arquivo.", 0, "alerta", "Erro no arquivo");
+    return;
   }
-  lerNotaRapido();
-  museDiz("Foto recebida. Toca em Enviar que eu leio todos os dados e lanço direto — não precisa preencher nada.", 1);
+
+  atualizarDestino();
+  const seqAtual = estado.leituraSeq;
+  lerNotaRapido(seqAtual);
 }
 
-/* ---------- exemplo real já lido ---------- */
+/* ---------- Exemplo real ---------- */
 function carregarExemplo() {
+  mudarAba("lancar");
+  abortarLeitura();
+  limparArquivoSelecionado();
   estado.exemplo = true;
-  estado.loja = CFG.lojas.find((l) => l.id === "house-eunapolis") || CFG.lojas[0];
-  document.querySelectorAll(".loja").forEach((b) =>
-    b.setAttribute("aria-checked", String(b.dataset.loja === estado.loja.id)));
+  const lojaEx = CFG.lojas.find((l) => l.id === "house-eunapolis") || CFG.lojas[0];
+  if (lojaEx) selecionarLoja(lojaEx.id);
   $("fFornecedor").value = "Atacadão (WMS Supermercados)";
   $("fValor").value = "85,00";
   $("fVencimento").value = "2026-12-09";
   $("fCategoria").value = "Insumos: Embalagem";
   $("fDescricao").value = "papel acoplado";
   $("fPago").checked = true;
-  $("previewBox").hidden = true;
-  estado.fotoDataUrl = null;
+  $("detalhesDados")?.setAttribute("open", "");
+  atualizarBadgeDados("lido");
   estado.fotoNome = "exemplo-nota-atacadao.jpg";
-  museDiz("Esse é um exemplo real que eu já li: nota do Atacadão de Eunápolis, papel acoplado, R$ 85,00 em 09/12/2026, pago no débito. Classifiquei como Insumos: Embalagem. É só demonstração — não lança de novo.", 1);
+  estado.fotoExt = "jpg";
+  museDiz("Exemplo real carregado: Atacadão Eunápolis, papel acoplado, R$ 85,00 (09/12/2026), Insumos: Embalagem. Demonstração sem envio real.", 2, "sucesso", "Demonstração");
   atualizarDestino();
 }
 
-/* ---------- formulário ---------- */
+/* ---------- Formulário e Envio ---------- */
 function atualizarDestino() {
   $("destinoDrive").textContent = estado.loja
-    ? destinoDrive(estado.loja, $("fVencimento").value, $("fCategoria").value)
-    : "Escolhe a loja pra eu mostrar onde a foto vai ficar no Drive.";
+    ? destinoDrive(estado.loja, $("fVencimento").value, $("fCategoria").value, estado.fotoExt)
+    : "Selecione a unidade acima para visualizar a pasta de destino no Google Drive.";
 }
 function lerFormulario() {
   return {
@@ -541,190 +2765,588 @@ function lerFormulario() {
     fornecedor: $("fFornecedor").value.trim(),
     valor: parseValor($("fValor").value),
     vencimento: $("fVencimento").value || null,
-    categoria: $("fCategoria").value,
+    categoria: $("fCategoria").value || "",
     descricao: $("fDescricao").value.trim(),
     conta: CFG.contaGestor || "Geral",
     jaPago: $("fPago").checked
   };
 }
 function validar(dados) {
-  if (!dados.lojaId) return "Escolhe a loja primeiro, pra eu não lançar na loja errada.";
-  if (!estado.fotoDataUrl && !estado.exemplo) return "Falta a foto da nota — sem ela eu não guardo no Drive nem confiro os dados.";
+  if (!dados.lojaId) return "Selecione a unidade primeiro para não lançar na loja errada.";
+  if (!estado.fotoDataUrl && !estado.exemplo) return "Anexe a foto ou PDF da nota antes de enviar.";
   return null;
+}
+function montarComentariosIniciais(dados, caminhoDrive) {
+  const agora = new Date().toISOString();
+  const partes = [];
+  if (dados.fornecedor) partes.push(dados.fornecedor);
+  if (dados.valor != null) partes.push(moeda(dados.valor));
+  if (dados.vencimento) partes.push(`venc. ${dataBR(dados.vencimento)}`);
+  const resumoNota = partes.length
+    ? `Nota da ${dados.lojaNome}: ${partes.join(", ")}.`
+    : `Arquivo recebido da ${dados.lojaNome}. Fornecedor, valor e vencimento serão lidos no processamento.`;
+  const catTxt = dados.categoria || "centro de custo automático";
+  const destinoLimpo = caminhoDrive.replace("Drive: ", "");
+  return [
+    { quando: agora, texto: resumoNota },
+    { quando: agora, texto: `Destino: ${destinoLimpo} · Gestor: ${catTxt} (conta ${dados.conta}${dados.jaPago ? ", pago" : ""}).` }
+  ];
+}
+function aplicarDadosRetornados(nota, d) {
+  if (!d || typeof d !== "object") return;
+  if (!nota.fornecedor && d.fornecedor) nota.fornecedor = String(d.fornecedor);
+  if (nota.valor == null && d.valor != null && !isNaN(Number(d.valor))) nota.valor = Number(d.valor);
+  if (!nota.vencimento && d.vencimento) nota.vencimento = String(d.vencimento);
+  if (!nota.categoria && d.categoria) nota.categoria = String(d.categoria);
+  if (!nota.descricao && d.descricao) nota.descricao = String(d.descricao);
+  if (!nota.jaPago && d.jaPago) nota.jaPago = true;
+}
+async function postarNotaNoEndpoint(endpoint, nota, arquivoDataUrl) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 35000);
+  try {
+    const corpo = { ...serializarNotaParaStorage(nota), foto: arquivoDataUrl };
+    delete corpo.miniatura;
+    delete corpo.temArquivoOffline;
+    const chave = obterChave();
+    if (chave) corpo.chave = chave;
+
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(corpo),
+      signal: ctrl.signal
+    });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const texto = (await resp.text()).trim();
+    let r = null;
+    if (texto) {
+      try { r = JSON.parse(texto); } catch { r = null; }
+    }
+    if (r && r.ok === false) {
+      throw new Error(r.erro || r.error || r.mensagem || "Recusado pelo receptor");
+    }
+    if (!r && /<!doctype|<html/i.test(texto)) {
+      throw new Error("Erro interno no receptor do Apps Script");
+    }
+    if (r && r.dados) aplicarDadosRetornados(nota, r.dados);
+    if (r && r.status && ROTULO_STATUS[r.status]) {
+      nota.status = r.status;
+    } else {
+      nota.status = "recebida";
+    }
+    return r;
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      throw new Error("tempo esgotado (conexão lenta)");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function enviarNota(ev) {
   ev.preventDefault();
   const dados = lerFormulario();
   const problema = validar(dados);
-  if (problema) { museDiz(problema, 0); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (problema) {
+    museDiz(problema, 0, "alerta", "Atenção");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  abortarLeitura();
+
+  const arquivoAtual = estado.fotoDataUrl;
+  const ehExemplo = estado.exemplo;
+  const extAtual = estado.fotoExt || "jpg";
+  const caminhoDrive = destinoDrive(estado.loja, dados.vencimento, dados.categoria, extAtual);
 
   const nota = {
-    id: "nota-" + Date.now().toString(36),
+    id: "nota-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
     criadaEm: new Date().toISOString(),
-    exemplo: estado.exemplo,
-    foto: estado.fotoDataUrl,
+    exemplo: ehExemplo,
+    miniatura: estado.fotoMiniatura || null,
+    ext: extAtual,
+    ehDocumento: estado.ehDocumento,
     fotoNome: estado.fotoNome,
-    destinoDrive: destinoDrive(estado.loja, dados.vencimento, dados.categoria),
+    destinoDrive: caminhoDrive,
+    temArquivoOffline: false,
     ...dados,
     status: "pendente",
-    comentarios: [
-      { quando: new Date().toISOString(), texto: `Recebi a nota da ${dados.lojaNome}: ${dados.fornecedor}, ${moeda(dados.valor)}, vencimento ${dataBR(dados.vencimento)}.` },
-      { quando: new Date().toISOString(), texto: `Vou guardar a foto em ${destinoDrive(estado.loja, dados.vencimento, dados.categoria).replace("Drive: ", "")} e lançar no Gestor como ${dados.categoria}, conta ${dados.conta}${dados.jaPago ? ", já pago" : ""}.` }
-    ]
+    comentarios: montarComentariosIniciais(dados, caminhoDrive)
   };
 
-  const endpoint = ($("fEndpoint").value || CFG.endpointEnvio || "").trim();
+  const endpoint = obterEndpoint();
   if (endpoint && !nota.exemplo) {
     $("btnEnviar").disabled = true;
-    museDiz("Enviando a nota pro processamento…", 1);
+    $("btnEnviarTexto").textContent = "Enviando nota…";
+    museDiz("Transmitindo nota para o receptor do Muse…", 2, "ativo", "Enviando");
     try {
-      const resp = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(nota)
-      });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      nota.status = "recebida";
-      nota.comentarios.push({ quando: new Date().toISOString(), texto: "Nota entregue pro processamento. Te aviso aqui quando estiver no Drive e lançada no Gestor." });
-      museDiz("Pronto, nota entregue! Acompanho daqui e te mostro cada etapa na fila abaixo.", 1);
+      await postarNotaNoEndpoint(endpoint, nota, arquivoAtual);
+      nota.comentarios.push({ quando: new Date().toISOString(), texto: "Entregue ao receptor. O Muse salva no Drive e lança no Takeat Gestor." });
+      museDiz("Nota entregue! Pode fotografar a próxima ou acompanhar na aba Contas.", 3, "sucesso", "Entregue ✓");
+      limparArquivoSelecionado();
+      limparCamposOpcionais();
+      $("detalhesDados")?.removeAttribute("open");
+      atualizarDestino();
+      if (window.__notificarEnvio) window.__notificarEnvio(true, "Nota enviada pro Gestor!");
     } catch (erro) {
       nota.status = "problema";
-      nota.comentarios.push({ quando: new Date().toISOString(), texto: `Não consegui entregar agora (${erro.message}). A nota ficou salva na fila deste aparelho — tenta enviar de novo quando a conexão voltar.` });
-      museDiz("Ops, o envio falhou. Guardei a nota na fila aqui do aparelho pra não perder nada — tenta de novo daqui a pouco.", 0);
+      await salvarArquivoLocal(nota.id, arquivoAtual);
+      nota.temArquivoOffline = true;
+      nota.comentarios.push({ quando: new Date().toISOString(), texto: `Falha no envio (${erro.message}). Arquivo salvo no aparelho — use "Tentar reenviar" na aba Contas.` });
+      museDiz("Sem resposta do receptor agora. Salvei o arquivo neste aparelho — reenvie pela aba Contas.", 0, "alerta", "Salva offline");
+      limparArquivoSelecionado();
+      limparCamposOpcionais();
+      atualizarDestino();
+      if (window.__notificarEnvio) window.__notificarEnvio(false, "Falha na rede. Nota salva em Contas para reenviar.");
     } finally {
       $("btnEnviar").disabled = false;
+      $("btnEnviarTexto").textContent = "Enviar e lançar no Gestor";
     }
   } else {
+    if (!nota.exemplo && arquivoAtual) {
+      await salvarArquivoLocal(nota.id, arquivoAtual);
+      nota.temArquivoOffline = true;
+    }
     nota.comentarios.push({ quando: new Date().toISOString(), texto: nota.exemplo
-      ? "Exemplo de demonstração: nada foi enviado nem lançado."
-      : "Nota na fila deste aparelho, aguardando o Muse processar (Drive + Gestor). Assim que o canal de envio estiver ligado, ela sai daqui automaticamente." });
+      ? "Demonstração local: nenhum lançamento real foi disparado."
+      : "Salva na fila local deste aparelho aguardando envio ao receptor." });
     museDiz(nota.exemplo
-      ? "Exemplo guardado na fila só pra você ver como fica. Pra valer, joga a foto de uma nota de verdade."
-      : "Nota guardada na fila! Ela fica pendente aqui até o Muse processar — guardar no Drive e lançar no Gestor. Te mostro o andamento abaixo.", 1);
+      ? "Exemplo adicionado à aba Contas para visualização."
+      : "Nota guardada no aparelho! Quando o receptor estiver ativo, reenvie na aba Contas.", 1, "sucesso", nota.exemplo ? "Exemplo" : "Fila local");
+    limparArquivoSelecionado();
+    limparCamposOpcionais();
+    $("detalhesDados")?.removeAttribute("open");
+    atualizarDestino();
+    if (window.__notificarEnvio) {
+      window.__notificarEnvio(nota.exemplo, nota.exemplo ? "Exemplo registrado em Contas." : "Nota salva na fila local.");
+    }
   }
 
   estado.fila.unshift(nota);
   salvarFila();
   montarFila();
-  document.querySelector(".fila")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/* ---------- fila / acompanhamento ---------- */
+async function reenviarNota(id) {
+  if (estado.reenviandoIds.has(id)) return;
+  const nota = estado.fila.find((n) => n.id === id);
+  if (!nota || nota.exemplo) return;
+
+  const endpoint = obterEndpoint();
+  if (!endpoint) {
+    museDiz("Configure o endereço do receptor na aba Gestão antes de reenviar.", 0, "alerta", "Sem endpoint");
+    return;
+  }
+
+  const arquivo = await lerArquivoLocal(id);
+  if (!arquivo) {
+    nota.comentarios.push({ quando: new Date().toISOString(), texto: "Arquivo original não encontrado no cache local. Anexe novamente na aba Lançar." });
+    salvarFila();
+    montarFila();
+    museDiz("O arquivo não está mais no cache deste navegador. Anexe-o novamente na aba Lançar.", 0, "alerta", "Arquivo ausente");
+    return;
+  }
+
+  estado.reenviandoIds.add(id);
+  montarFila();
+  museDiz(`Reenviando nota da ${nota.lojaNome || "unidade"}…`, 2, "ativo", "Reenviando");
+  try {
+    await postarNotaNoEndpoint(endpoint, nota, arquivo);
+    await removerArquivoLocal(id);
+    nota.temArquivoOffline = false;
+    nota.comentarios.push({ quando: new Date().toISOString(), texto: "Reenvio concluído com sucesso! Entregue ao Muse." });
+    museDiz("Reenvio concluído! O Muse já recebeu a nota.", 3, "sucesso", "Entregue ✓");
+    if (window.__notificarEnvio) window.__notificarEnvio(true, "Nota reenviada com sucesso!");
+  } catch (erro) {
+    nota.status = "problema";
+    nota.comentarios.push({ quando: new Date().toISOString(), texto: `Reenvio falhou (${erro.message}). Permanece salva para nova tentativa.` });
+    museDiz(`Não foi possível entregar (${erro.message}). O arquivo continua salvo aqui.`, 0, "alerta", "Falha no reenvio");
+    if (window.__notificarEnvio) window.__notificarEnvio(false, "Falha ao reenviar. Tente novamente.");
+  } finally {
+    estado.reenviandoIds.delete(id);
+    salvarFila();
+    montarFila();
+  }
+}
+
+/* ---------- Fila / Contas a Pagar (Takeat Gestor) ---------- */
 const ROTULO_STATUS = {
-  pendente: "Pendente pro Muse",
-  recebida: "Recebida · processando",
+  pendente: "Pendente",
+  recebida: "Processando",
   lida: "Dados lidos",
-  drive: "Guardada no Drive",
+  drive: "No Drive",
   lancada: "Lançada no Gestor ✓",
-  problema: "Precisa de atenção"
+  problema: "Atenção · Reenviar"
 };
+
+function miniaturaNotaHtml(nota) {
+  if (nota.miniatura && /^data:image\//i.test(nota.miniatura)) {
+    return `<img src="${nota.miniatura}" alt="Miniatura da nota">`;
+  }
+  if (nota.ext === "pdf" || nota.ehDocumento) {
+    const sigla = escapar((nota.ext || "DOC").toUpperCase().slice(0, 4));
+    return `<div class="nota-doc" aria-label="Documento ${sigla}">${sigla}</div>`;
+  }
+  return `<div class="nota-doc" aria-hidden="true">NF</div>`;
+}
+
+function notaPassaFiltro(nota) {
+  const st = nota.status;
+  if (estado.filtroFila === "pendentes" && st !== "pendente" && st !== "problema") return false;
+  if (estado.filtroFila === "processando" && st !== "recebida" && st !== "lida" && st !== "drive") return false;
+  if (estado.filtroFila === "lancadas" && st !== "lancada") return false;
+
+  const q = estado.buscaFila.trim().toLowerCase();
+  if (q) {
+    const alvo = [nota.fornecedor, nota.lojaNome, nota.categoria, nota.descricao, nota.fotoNome]
+      .filter(Boolean).join(" ").toLowerCase();
+    if (!alvo.includes(q)) return false;
+  }
+  return true;
+}
+
 function montarFila() {
   const fila = estado.fila;
   const contar = (s) => fila.filter((n) => n.status === s).length;
+  const qtdPendentes = contar("pendente") + contar("problema");
+  const qtdProcessando = contar("recebida") + contar("lida") + contar("drive");
+  const qtdLancadas = contar("lancada");
+
+  // Hero soma em R$
+  const somaTotal = fila.reduce((acc, n) => acc + (typeof n.valor === "number" && !isNaN(n.valor) ? n.valor : 0), 0);
+  $("heroValorTotal").textContent = somaTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  $("heroQtdNotas").textContent = `${fila.length} ${fila.length === 1 ? "nota" : "notas"}`;
+
   $("resumo").innerHTML = [
-    [fila.length, "na fila"],
-    [contar("pendente") + contar("problema"), "pendentes"],
-    [contar("recebida") + contar("lida") + contar("drive"), "processando"],
-    [contar("lancada"), "lançadas"]
+    [fila.length, "Total"],
+    [qtdPendentes, "Pendentes"],
+    [qtdProcessando, " Em fila"],
+    [qtdLancadas, "Lançadas"]
   ].map(([n, rotulo]) => `<div><b>${n}</b><span>${rotulo}</span></div>`).join("");
 
-  $("filaVazia").hidden = fila.length > 0;
-  $("fila").innerHTML = fila.map((nota) => `
-    <article class="nota">
-      <div class="nota-topo">
-        ${nota.foto ? `<img src="${nota.foto}" alt="Foto da nota">` : `<img src="${window.MUSE_AVATAR || ""}" alt="">`}
-        <div>
-          <strong>${escapar(nota.fornecedor || "Nota")}${nota.exemplo ? " · exemplo" : ""}</strong>
-          <span>${escapar(nota.lojaNome || "")} · ${escapar(nota.categoria || "")}<br>
-          Vencimento ${dataBR(nota.vencimento)}${nota.jaPago ? " · já pago" : ""} · conta ${escapar(nota.conta || "Geral")}</span>
-        </div>
+  // Contadores das pills
+  $("cntTodas").textContent = String(fila.length);
+  $("cntPendentes").textContent = String(qtdPendentes);
+  $("cntProcessando").textContent = String(qtdProcessando);
+  $("cntLancadas").textContent = String(qtdLancadas);
+
+  // Badge na BottomNav (prioriza pendentes/atenção, senão total)
+  const badge = $("navBadgeFila");
+  const numBadge = qtdPendentes > 0 ? qtdPendentes : fila.length;
+  if (numBadge > 0) {
+    badge.hidden = false;
+    badge.textContent = numBadge > 99 ? "99+" : String(numBadge);
+  } else {
+    badge.hidden = true;
+  }
+
+  // Barra rápida na aba Lançar
+  if (fila.length > 0) {
+    const ult = fila[0];
+    const nomeUlt = ult.fornecedor || ult.fotoNome || "Nota enviada";
+    const valUlt = ult.valor != null ? ` · ${moeda(ult.valor)}` : "";
+    $("ultimaNotaTexto").textContent = `${ult.lojaNome || "Loja"}: ${nomeUlt}${valUlt} (${ROTULO_STATUS[ult.status] || ult.status})`;
+    $("ultimaNotaBar").hidden = false;
+  } else {
+    $("ultimaNotaBar").hidden = true;
+  }
+
+  const btnStatus = $("btnAtualizarStatus");
+  if (btnStatus) btnStatus.hidden = !(qtdProcessando > 0 && obterEndpoint());
+
+  const visiveis = fila.filter(notaPassaFiltro);
+  $("filaVazia").hidden = visiveis.length > 0;
+
+  $("fila").innerHTML = visiveis.map((nota) => {
+    const podeReenviar = !nota.exemplo && (nota.status === "problema" || nota.status === "pendente");
+    const reenviando = estado.reenviandoIds.has(nota.id);
+    const subtCategoria = nota.categoria ? escapar(nota.categoria) : "Centro de custo automático";
+    const ultimoComentario = nota.comentarios && nota.comentarios.length
+      ? nota.comentarios[nota.comentarios.length - 1]
+      : null;
+
+    return `
+    <article class="nota borda--${escapar(nota.status)}">
+      <div class="nota-head">
+        <span class="status status--${escapar(nota.status)}">${ROTULO_STATUS[nota.status] || escapar(nota.status)}</span>
         <div class="nota-valor">${moeda(nota.valor)}</div>
       </div>
-      <span class="status status--${escapar(nota.status)}">${ROTULO_STATUS[nota.status] || escapar(nota.status)}</span>
-      <ul class="nota-comentarios">
-        ${nota.comentarios.map((c) => `<li><img src="${window.MUSE_AVATAR || ""}" alt=""><span><strong>Muse:</strong> ${escapar(c.texto)}</span></li>`).join("")}
-      </ul>
-      <div class="nota-acoes">
-        <button type="button" class="btn btn--mini" data-remover="${nota.id}">Remover da fila</button>
+
+      <div class="nota-topo">
+        ${miniaturaNotaHtml(nota)}
+        <div class="nota-titulo-box">
+          <strong>${escapar(nota.fornecedor || nota.fotoNome || "Nota enviada")}${nota.exemplo ? " · exemplo" : ""}</strong>
+          <span>${escapar(nota.lojaNome || "")} · ${subtCategoria}</span>
+        </div>
       </div>
-    </article>`).join("");
+
+      <div class="payable-card-dates">
+        <div>
+          <small>Vencimento</small>
+          <span>${dataBR(nota.vencimento)}</span>
+        </div>
+        <div>
+          <small>Conta / Pagamento</small>
+          <span>${escapar(nota.conta || "Geral")}${nota.jaPago ? " · Pago" : " · Em aberto"}</span>
+        </div>
+      </div>
+
+      ${ultimoComentario ? `
+      <ul class="nota-comentarios">
+        <li><img src="${window.MUSE_AVATAR || ""}" alt=""><span><strong>Muse:</strong> ${escapar(ultimoComentario.texto)}</span></li>
+      </ul>` : ""}
+
+      <div class="nota-acoes">
+        ${podeReenviar ? `<button type="button" class="btn btn--mini btn--reenviar" data-reenviar="${escapar(nota.id)}" ${reenviando ? "disabled" : ""}>${reenviando ? "Reenviando…" : "Tentar reenviar"}</button>` : ""}
+        <button type="button" class="btn btn--mini" data-remover="${escapar(nota.id)}" ${reenviando ? "disabled" : ""}>Remover</button>
+      </div>
+    </article>`;
+  }).join("");
 }
 
-/* ---------- início ---------- */
-function iniciar() {
-  const avatar = window.MUSE_AVATAR || "";
-  ["avatarTopo", "avatarMuse", "avatarRodape"].forEach((id) => { $(id).src = avatar; });
-  montarLojas();
-  $("fCategoria").innerHTML = CFG.categorias.map((c) => `<option>${escapar(c)}</option>`).join("");
-  $("fConta").value = CFG.contaGestor || "Geral";
-  $("fVencimento").value = new Date().toISOString().slice(0, 10);
+async function consultarStatusFila() {
+  const endpoint = obterEndpoint();
+  const alvos = estado.fila.filter((n) => !n.exemplo && (n.status === "recebida" || n.status === "lida" || n.status === "drive"));
+  if (!endpoint) {
+    museDiz("Nenhum endpoint configurado na aba Gestão.", null, "alerta", "Offline");
+    return;
+  }
 
-  const endpointSalvo = localStorage.getItem(CHAVE_ENDPOINT) || CFG.endpointEnvio || "";
-  $("fEndpoint").value = endpointSalvo;
+  const btn = $("btnAtualizarStatus");
+  const btnHdr = $("btnHeaderRefresh");
+  if (btn) btn.disabled = true;
+  if (btnHdr) btnHdr.classList.add("giro-ativo");
+
+  try {
+    if (!alvos.length) {
+      // Faz health-check leve do receptor
+      const inicio = Date.now();
+      const resp = await fetch(endpoint, { method: "GET" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const ms = Date.now() - inicio;
+      museDiz(`Receptor online (${ms} ms). Pronto para receber novas notas.`, null, "sucesso", "Online ✓");
+      return;
+    }
+
+    const payload = { acao: "status", ids: alvos.map((n) => n.id) };
+    const chave = obterChave();
+    if (chave) payload.chave = chave;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const r = await resp.json();
+    if (r && r.ok && r.itens && typeof r.itens === "object") {
+      let atualizadas = 0;
+      for (const nota of alvos) {
+        const info = r.itens[nota.id];
+        if (!info) continue;
+        if (info.dados) aplicarDadosRetornados(nota, info.dados);
+        if (info.status && ROTULO_STATUS[info.status] && info.status !== nota.status) {
+          nota.status = info.status;
+          atualizadas += 1;
+        }
+        if (info.comentario) {
+          const jaTem = nota.comentarios.some((c) => c.texto === info.comentario);
+          if (!jaTem) nota.comentarios.push({ quando: new Date().toISOString(), texto: String(info.comentario) });
+        }
+      }
+      salvarFila();
+      montarFila();
+      museDiz(atualizadas > 0
+        ? `Status atualizado para ${atualizadas} nota(s) na fila.`
+        : "Receptor consultado: notas seguem em processamento pelo Muse.", null, "sucesso", "Sincronizado");
+    } else {
+      museDiz("Receptor online e processando normalmente as notas enviadas.", null, "sucesso", "Online ✓");
+    }
+  } catch {
+    museDiz("Não foi possível consultar o receptor agora. Tente novamente em instantes.", null, "alerta", "Sem resposta");
+  } finally {
+    if (btn) btn.disabled = false;
+    if (btnHdr) setTimeout(() => btnHdr.classList.remove("giro-ativo"), 350);
+  }
+}
+
+async function testarConexaoReceptor() {
+  const endpoint = obterEndpoint();
+  if (!endpoint) {
+    $("endpointStatus").textContent = "Informe a URL do Apps Script acima para testar a conexão.";
+    return;
+  }
+  const btn = $("btnTestarConexao");
+  btn.disabled = true;
+  $("endpointStatus").textContent = "Verificando conexão com o receptor…";
+  const t0 = Date.now();
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    const resp = await fetch(endpoint, { method: "GET", signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const json = await resp.json();
+    const ms = Date.now() - t0;
+    const nome = (json && json.servico) ? json.servico : "Receptor Apps Script";
+    $("endpointStatus").textContent = `Conectado: ${nome} respondeu em ${ms} ms.`;
+    museDiz(`Conexão verificada com ${nome} (${ms} ms).`, null, "sucesso", "Conectado ✓");
+    if (window.__notificarEnvio) window.__notificarEnvio(false, `Receptor online (${ms} ms)`);
+  } catch (err) {
+    $("endpointStatus").textContent = `Não foi possível validar via GET (${err.message}). Verifique a URL do endpoint.`;
+    museDiz("Não consegui validar o endereço do receptor. Confira a URL na aba Gestão.", null, "alerta", "Erro de URL");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------- Inicialização ---------- */
+async function iniciar() {
+  $("avatarMuse").src = window.MUSE_AVATAR || "";
+  montarLojas();
+
+  $("fCategoria").innerHTML =
+    `<option value="">Automático (classificar na leitura)</option>` +
+    CFG.categorias.map((c) => `<option value="${escapar(c)}">${escapar(c)}</option>`).join("");
+  $("fConta").value = CFG.contaGestor || "Geral";
+  $("fVencimento").value = "";
+
+  const endpointSalvo = localStorage.getItem(CHAVE_ENDPOINT);
+  $("fEndpoint").value = endpointSalvo !== null ? endpointSalvo : (CFG.endpointEnvio || "");
+  $("fChave").value = localStorage.getItem(CHAVE_PIN) || "";
+
   const mostrarEndpoint = () => {
-    $("endpointStatus").textContent = $("fEndpoint").value.trim()
-      ? "Envio ligado: ao enviar, a nota (dados + foto) vai pra esse endereço, onde o Muse processa."
-      : "Sem endpoint: a nota fica na fila deste aparelho como pendente pro Muse processar.";
+    const temEndpoint = !!$("fEndpoint").value.trim();
+    const temChave = !!$("fChave").value.trim();
+    $("endpointStatus").textContent = temEndpoint
+      ? `Receptor ativo${temChave ? " · PIN configurado" : ""}: notas enviadas vão direto para o Drive e Gestor.`
+      : "Modo local: sem endpoint, as notas ficam salvas neste aparelho até conectar.";
   };
   $("fEndpoint").addEventListener("input", () => {
     localStorage.setItem(CHAVE_ENDPOINT, $("fEndpoint").value.trim());
     mostrarEndpoint();
   });
+  $("fChave").addEventListener("input", () => {
+    localStorage.setItem(CHAVE_PIN, $("fChave").value.trim());
+    mostrarEndpoint();
+  });
   mostrarEndpoint();
 
-  $("fotoInput").addEventListener("change", (ev) => aoEscolherFoto(ev.target.files[0]));
-  $("trocarFoto").addEventListener("click", () => $("fotoInput").click());
-  $("btnExemplo").addEventListener("click", carregarExemplo);
-  $("formNota").addEventListener("submit", enviarNota);
-  ["fVencimento", "fCategoria"].forEach((id) => $(id).addEventListener("change", atualizarDestino));
-  $("fila").addEventListener("click", (ev) => {
-    const btn = ev.target.closest("[data-remover]");
-    if (!btn) return;
-    estado.fila = estado.fila.filter((n) => n.id !== btn.dataset.remover);
-    salvarFila();
-    montarFila();
-    museDiz("Tirei essa nota da fila daqui. Se ela já tinha sido processada, o lançamento no Gestor continua valendo.", null);
+  // Navegação BottomNav + atalhos do Header
+  document.querySelectorAll("[data-nav]").forEach((btn) => {
+    btn.addEventListener("click", () => mudarAba(btn.dataset.nav));
+  });
+  $("btnHeaderGestao").addEventListener("click", () => mudarAba(estado.aba === "gestao" ? "lancar" : "gestao"));
+  $("btnHeaderRefresh").addEventListener("click", consultarStatusFila);
+  $("btnVerFilaRapido").addEventListener("click", () => mudarAba("fila"));
+  $("btnTestarConexao").addEventListener("click", testarConexaoReceptor);
+  $("btnCardExemplo").addEventListener("click", carregarExemplo);
+
+  // Interação ao tocar no avatar do Muse
+  const tocarMuse = () => {
+    const dica = DICAS_MUSE[estado.dicaIdx % DICAS_MUSE.length];
+    estado.dicaIdx += 1;
+    museDiz(dica, null, "sucesso", "Dica rápida");
+  };
+  $("musePalco").addEventListener("click", tocarMuse);
+  $("musePalco").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tocarMuse(); }
   });
 
-  museDiz("Oi! Sou o Muse. Escolhe a loja, joga a foto da nota aqui que eu leio os dados, guardo a foto na pasta certa do Drive e lanço a conta a pagar no Gestor. Vou comentando cada etapa pra você acompanhar.", null);
+  // Filtros e busca da aba Contas
+  $("filtrosFila").addEventListener("click", (ev) => {
+    const pill = ev.target.closest("[data-filtro]");
+    if (!pill) return;
+    estado.filtroFila = pill.dataset.filtro;
+    document.querySelectorAll("[data-filtro]").forEach((b) => b.classList.toggle("active", b === pill));
+    montarFila();
+  });
+  $("fBuscaFila").addEventListener("input", (ev) => {
+    estado.buscaFila = ev.target.value;
+    montarFila();
+  });
+
+  // Edição manual nos campos opcionais
+  ["fFornecedor", "fValor", "fVencimento", "fCategoria", "fDescricao", "fPago"].forEach((id) => {
+    const evento = id === "fCategoria" || id === "fPago" || id === "fVencimento" ? "change" : "input";
+    $(id).addEventListener(evento, () => {
+      estado.camposEditados.add(id);
+      atualizarBadgeDados("editado");
+      if (id === "fVencimento" || id === "fCategoria") atualizarDestino();
+    });
+  });
+
+  $("fotoInput").addEventListener("change", (ev) => {
+    const arq = ev.target.files && ev.target.files[0];
+    aoEscolherFoto(arq);
+  });
+  $("trocarFoto").addEventListener("click", () => $("fotoInput").click());
+  $("btnExemplo").addEventListener("click", carregarExemplo);
+  $("btnAtualizarStatus").addEventListener("click", consultarStatusFila);
+  $("formNota").addEventListener("submit", enviarNota);
+
+  $("fila").addEventListener("click", (ev) => {
+    const btnReenviar = ev.target.closest("[data-reenviar]");
+    if (btnReenviar) {
+      reenviarNota(btnReenviar.dataset.reenviar);
+      return;
+    }
+    const btnRemover = ev.target.closest("[data-remover]");
+    if (!btnRemover) return;
+    const idRemover = btnRemover.dataset.remover;
+    estado.fila = estado.fila.filter((n) => n.id !== idRemover);
+    removerArquivoLocal(idRemover);
+    salvarFila();
+    montarFila();
+    museDiz("Nota removida da lista deste aparelho.", null, "pronto", "Contas a Pagar");
+  });
+
+  museDiz("Selecione a loja e anexe a foto ou PDF da nota. Eu leio os dados, arquivando no Drive e lançando no Gestor.", null, "pronto", "Contas a Pagar");
   atualizarDestino();
+  await migrarFilaLegada();
   montarFila();
 }
 document.addEventListener("DOMContentLoaded", iniciar);
-
 </script>
 
 <script>
 (function(){
-  // confete + toast quando uma nota entra na fila
-  var fila=document.getElementById('fila');
+  var reduzMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function confete(){
+    if (reduzMovimento) return;
     var c=document.createElement('canvas');c.className='confete';document.body.appendChild(c);
     var x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
-    var cores=['#e03e1a','#ff8a1e','#ffb347','#1f9d63','#fff3df'],ps=[];
-    for(var i=0;i<130;i++)ps.push({x:innerWidth/2+(Math.random()-.5)*240,y:innerHeight*.72,
-      vx:(Math.random()-.5)*13,vy:-Math.random()*13-6,s:Math.random()*8+4,
-      r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,cor:cores[i%5]});
+    var cores=['#c8131b','#a82743','#059669','#f59e0b','#faeff2'],ps=[];
+    for(var i=0;i<75;i++)ps.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.75,
+      vx:(Math.random()-.5)*10,vy:-Math.random()*11-5,s:Math.random()*6+3.5,
+      r:Math.random()*Math.PI,vr:(Math.random()-.5)*.26,cor:cores[i%5]});
     var t0=performance.now();
     (function anima(t){var dt=Math.min(32,t-(anima.p||t));anima.p=t;x.clearRect(0,0,c.width,c.height);
-      ps.forEach(function(p){p.vy+=.32*dt/16;p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.r+=p.vr*dt/16;
-        x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.cor;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);x.restore();});
-      if(t-t0<2600)requestAnimationFrame(anima);else c.remove();})(t0);
+      ps.forEach(function(p){p.vy+=.34*dt/16;p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.r+=p.vr*dt/16;
+        x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.cor;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore();});
+      if(t-t0<1900)requestAnimationFrame(anima);else c.remove();})(t0);
   }
-  function toast(msg){var d=document.createElement('div');d.className='toast';d.textContent=msg;
+  function toast(msg){
+    document.querySelectorAll('.toast').forEach(function(el){el.remove();});
+    var d=document.createElement('div');d.className='toast';d.textContent=msg;
     document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('mostra')});
-    setTimeout(function(){d.classList.remove('mostra');setTimeout(function(){d.remove()},400)},3400);}
-  if(fila){var antes=fila.children.length;
-    new MutationObserver(function(){if(fila.children.length>antes){toast('Nota enviada. O Muse já está cuidando dela.');}antes=fila.children.length;})
-      .observe(fila,{childList:true});}
-  // vibração leve ao escolher loja / enviar
+    setTimeout(function(){if(d.classList)d.classList.remove('mostra');setTimeout(function(){if(d.remove)d.remove();},350);},3000);
+  }
+  window.__notificarEnvio = function(sucesso, msg){
+    if (sucesso) confete();
+    if (msg) toast(msg);
+  };
   document.addEventListener('click',function(e){
-    if(e.target.closest('.loja,.btn--principal')&&navigator.vibrate)navigator.vibrate(12);});
+    if(e.target.closest('.loja,.btn--principal,.btn--reenviar,.tk-nav-tab')&&navigator.vibrate)navigator.vibrate(10);
+  });
 })();
 </script>
-
-
-
 </body>
 </html>
