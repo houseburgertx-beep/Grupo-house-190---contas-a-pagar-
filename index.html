@@ -2418,7 +2418,17 @@ window.APP_CONFIG = {
     "Outra (o Muse confirma)"
   ],
 
-  contaGestor: "Geral"
+  contaGestor: "Geral",
+
+  // Firebase (config pública; quem protege são as regras do Firestore)
+  firebase: {
+    apiKey: "AIzaSyD9yBMpeKuYLEdQRk-ht8536gUoVeeKHo8",
+    authDomain: "house-190-notas.firebaseapp.com",
+    projectId: "house-190-notas",
+    storageBucket: "house-190-notas.firebasestorage.app",
+    messagingSenderId: "991741609068",
+    appId: "1:991741609068:web:694bd526ccab25364e4449"
+  }
 };
 </script>
 <script>
@@ -3209,7 +3219,7 @@ async function enviarNota(ev) {
   const caminhoDrive = destinoDrive(estado.loja, dados.vencimento, dados.categoria, extAtual);
 
   const nota = {
-    id: "nota-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+    id: "nota-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 14)),
     criadaEm: new Date().toISOString(),
     exemplo: ehExemplo,
     miniatura: estado.fotoMiniatura || null,
@@ -3230,6 +3240,7 @@ async function enviarNota(ev) {
     museDiz("Transmitindo nota para o receptor do Muse…", 2, "ativo", "Enviando");
     try {
       await postarNotaNoEndpoint(endpoint, nota, arquivoAtual);
+      if (window.__firebaseNotas) window.__firebaseNotas.registrar(nota);
       nota.comentarios.push({ quando: new Date().toISOString(), texto: "Entregue ao receptor. O Muse salva no Drive e lança no Takeat Gestor." });
       museDiz("Nota entregue! Pode fotografar a próxima ou acompanhar na aba Contas.", 3, "sucesso", "Entregue ✓");
       limparArquivoSelecionado();
@@ -3301,6 +3312,7 @@ async function reenviarNota(id) {
   museDiz(`Reenviando nota da ${nota.lojaNome || "unidade"}…`, 2, "ativo", "Reenviando");
   try {
     await postarNotaNoEndpoint(endpoint, nota, arquivo);
+    if (window.__firebaseNotas) window.__firebaseNotas.registrar(nota);
     await removerArquivoLocal(id);
     nota.temArquivoOffline = false;
     nota.comentarios.push({ quando: new Date().toISOString(), texto: "Reenvio concluído com sucesso! Entregue ao Muse." });
@@ -3325,6 +3337,10 @@ const ROTULO_STATUS = {
   lida: "Dados lidos",
   drive: "No Drive",
   lancada: "Lançada no Gestor ✓",
+  processando: "Processando",
+  duplicada: "Duplicada (já lançada)",
+  erro_gestor: "Atenção · Gestor",
+  precisa_conferencia: "Precisa conferência",
   problema: "Atenção · Reenviar"
 };
 
@@ -3453,9 +3469,9 @@ function montarFila() {
   }).join("");
 }
 
-async function consultarStatusFila() {
+async function consultarStatusFila(silencioso) {
   const endpoint = obterEndpoint();
-  const alvos = estado.fila.filter((n) => !n.exemplo && (n.status === "recebida" || n.status === "lida" || n.status === "drive"));
+  const alvos = estado.fila.filter((n) => !n.exemplo && n.status !== "lancada" && n.status !== "duplicada");
   if (!endpoint) {
     museDiz("Nenhum endpoint configurado na aba Gestão.", null, "alerta", "Offline");
     return;
@@ -3508,7 +3524,7 @@ async function consultarStatusFila() {
       }
       salvarFila();
       montarFila();
-      museDiz(atualizadas > 0
+      if (!silencioso) museDiz(atualizadas > 0
         ? `Status atualizado para ${atualizadas} nota(s) na fila.`
         : "Receptor consultado: notas seguem em processamento pelo Muse.", null, "sucesso", "Sincronizado");
     } else {
@@ -3551,6 +3567,24 @@ async function testarConexaoReceptor() {
     btn.disabled = false;
   }
 }
+
+/* ---------- Firebase: status em tempo real ---------- */
+window.__aplicarStatusFirebase = function (id, dados) {
+  if (!dados || typeof dados !== "object") return;
+  const nota = estado.fila.find((n) => n.id === id);
+  if (!nota) return;
+  aplicarDadosRetornados(nota, dados);
+  let mudou = false;
+  if (dados.status && ROTULO_STATUS[dados.status] && dados.status !== nota.status) {
+    nota.status = dados.status;
+    mudou = true;
+  }
+  if (dados.comentario && !nota.comentarios.some((c) => c.texto === dados.comentario)) {
+    nota.comentarios.push({ quando: new Date().toISOString(), texto: String(dados.comentario) });
+    mudou = true;
+  }
+  if (mudou) { salvarFila(); montarFila(); }
+};
 
 /* ---------- Inicialização ---------- */
 async function iniciar() {
@@ -3675,6 +3709,16 @@ async function iniciar() {
   atualizarDestino();
   await migrarFilaLegada();
   montarFila();
+  const ouvirFirebase = () => {
+    if (!window.__firebaseNotas) return;
+    estado.fila.filter((n) => !n.exemplo && n.status !== "lancada" && n.status !== "duplicada")
+      .forEach((n) => window.__firebaseNotas.ouvir(n.id, window.__aplicarStatusFirebase));
+  };
+  ouvirFirebase();
+  setTimeout(ouvirFirebase, 3000);
+  setTimeout(ouvirFirebase, 10000);
+  consultarStatusFila(true);
+  setInterval(() => consultarStatusFila(true), 30000);
 }
 document.addEventListener("DOMContentLoaded", iniciar);
 </script>
@@ -3710,6 +3754,55 @@ document.addEventListener("DOMContentLoaded", iniciar);
     if(e.target.closest('.loja,.btn--principal,.btn--reenviar,.tk-nav-tab')&&navigator.vibrate)navigator.vibrate(10);
   });
 })();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, setDoc, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const cfg = (window.APP_CONFIG || {}).firebase;
+
+if (cfg && cfg.apiKey && cfg.projectId) {
+  const db = getFirestore(initializeApp(cfg));
+  const ouvintes = new Map();
+
+  window.__firebaseNotas = {
+    // Cria o registro da nota. Não bloqueia o envio: se falhar, o receptor
+    // cria o mesmo documento ao receber a nota (mesmo id, sem duplicar).
+    registrar(nota) {
+      if (!nota || nota.exemplo) return;
+      const dados = {
+        lojaId: String(nota.lojaId || nota.loja || ""),
+        lojaNome: String(nota.lojaNome || "").slice(0, 60),
+        fornecedor: String(nota.fornecedor || "").slice(0, 160),
+        valor: Number(nota.valor) || 0,
+        vencimento: String(nota.vencimento || "").slice(0, 10),
+        categoria: String(nota.categoria || "").slice(0, 80),
+        descricao: String(nota.descricao || "").slice(0, 300),
+        jaPago: Boolean(nota.jaPago),
+        status: "recebida",
+        criadaEm: serverTimestamp(),
+        origem: "app"
+      };
+      setDoc(doc(db, "notas", nota.id), dados, { merge: false })
+        .catch(() => { /* receptor cobre; status chega pelo ouvir() */ });
+      this.ouvir(nota.id, window.__aplicarStatusFirebase);
+    },
+
+    // Escuta o documento da nota e entrega cada mudança de status ao app.
+    ouvir(id, aplicar) {
+      if (!id || ouvintes.has(id) || typeof aplicar !== "function") return;
+      const parar = onSnapshot(
+        doc(db, "notas", id),
+        (snap) => { if (snap.exists()) aplicar(id, snap.data()); },
+        () => { /* sem permissão/rede: fila local continua valendo */ }
+      );
+      ouvintes.set(id, parar);
+    }
+  };
+}
+
 </script>
 </body>
 </html>
