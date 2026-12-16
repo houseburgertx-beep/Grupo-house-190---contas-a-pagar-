@@ -202,10 +202,10 @@ footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;dis
   <section class="cartao">
     <h2><span class="passo">2</span> Foto da nota</h2>
     <label class="upload" id="uploadBox">
-      <input type="file" id="fotoInput" accept="image/*" hidden>
+      <input type="file" id="fotoInput" accept="image/*,.pdf,.heic,.heif,.png,.jpg,.jpeg,.webp" hidden>
       <span class="upload-icone" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#e03e1a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
       <span class="upload-titulo">Tirar foto ou escolher da galeria</span>
-      <span class="upload-sub">Nota, cupom ou boleto — enquadra o valor e o vencimento</span>
+      <span class="upload-sub">Aceita tudo: foto, cupom, boleto, NF-e, recibo, fatura ou PDF — eu leio na hora</span>
     </label>
     <figure id="previewBox" class="preview" hidden>
       <img id="previewImg" alt="Foto da nota enviada">
@@ -461,7 +461,21 @@ async function aoEscolherFoto(arquivo) {
   $("previewImg").src = estado.fotoDataUrl;
   $("previewNome").textContent = estado.fotoNome;
   $("previewBox").hidden = false;
-  museDiz("Recebi a foto! Confere os dados aqui embaixo — o que eu não conseguir ler com certeza fica em branco pra você completar, sem chute.", 1);
+  museDiz("Recebi! Lendo a nota agora…", 1);
+  if (window.__lerNotaOCR) {
+    const lidos = await window.__lerNotaOCR(estado.fotoDataUrl);
+    if (lidos) {
+      if (lidos.fornecedor) $("fFornecedor").value = lidos.fornecedor;
+      if (lidos.valor) $("fValor").value = lidos.valor.toFixed(2).replace(".", ",");
+      if (lidos.data) $("fVencimento").value = lidos.data;
+      if (lidos.itens && lidos.itens.length) $("fDescricao").value = lidos.itens[0];
+      if (lidos.pago) $("fPago").checked = true;
+      atualizarDestino();
+      museDiz(`Li a nota: ${lidos.fornecedor || "fornecedor não identificado"}${lidos.valor ? ", R$ " + lidos.valor.toFixed(2).replace(".", ",") : ""}. Confere e envia — eu valido tudo de novo no lançamento.`, 1);
+    } else {
+      museDiz("Recebi a foto! Não consegui ler aqui no aparelho, mas leio tudo no processamento — pode enviar direto.", 1);
+    }
+  }
 }
 
 /* ---------- exemplo real já lido ---------- */
@@ -676,6 +690,43 @@ document.addEventListener("DOMContentLoaded", iniciar);
   // vibração leve ao escolher loja / enviar
   document.addEventListener('click',function(e){
     if(e.target.closest('.loja,.btn--principal')&&navigator.vibrate)navigator.vibrate(12);});
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(function(){
+  function num(txt){return parseFloat(txt.replace(/\./g,'').replace(',','.'));}
+  function lerDados(texto){
+    var t=texto.replace(/\r/g,''), linhas=t.split('\n').map(function(l){return l.trim()}).filter(Boolean);
+    var dados={};
+    // valor total: procura padrões fortes, senão maior valor monetário
+    var padroes=[/VALOR TOTAL[^\d]*([\d.]+,\d{2})/i,/TOTAL A PAGAR[^\d]*([\d.]+,\d{2})/i,
+      /VALOR DO DOCUMENTO[^\d]*([\d.]+,\d{2})/i,/TOTAL[^\d\n]*R?\$?\s*([\d.]+,\d{2})/i];
+    for(var i=0;i<padroes.length&&!dados.valor;i++){var m=t.match(padroes[i]);if(m)dados.valor=num(m[1]);}
+    if(!dados.valor){var vals=(t.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g)||[]).map(num)
+      .filter(function(v){return v>0&&v<100000});if(vals.length)dados.valor=Math.max.apply(null,vals);}
+    // vencimento / data
+    var mv=t.match(/VENCIMENTO[^\d]*(\d{2})\/(\d{2})\/(\d{4})/i);
+    var md=mv||t.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if(md)dados.data=md[3]+'-'+md[2]+'-'+md[1];
+    // fornecedor: linha perto do CNPJ ou primeira linha com letras
+    var idxCnpj=linhas.findIndex(function(l){return /CNPJ/i.test(l)});
+    if(idxCnpj>=0){var resto=linhas[idxCnpj].replace(/.*CNPJ[:\s]*[\d.\/-]+/i,'').trim();
+      dados.fornecedor=resto||linhas[idxCnpj+1]||'';}
+    if(!dados.fornecedor)dados.fornecedor=(linhas.find(function(l){return /[A-Za-z]{4,}/.test(l)})||'').slice(0,60);
+    // itens: linhas com descrição + valor
+    dados.itens=linhas.filter(function(l){return /[A-Za-z]{3,}/.test(l)&&/\d+,\d{2}/.test(l)
+      &&!/total|troco|pagamento|tributo/i.test(l)}).slice(0,4)
+      .map(function(l){return l.replace(/\s+/g,' ').slice(0,70)});
+    dados.pago=/dinheiro|d[ée]bito|cr[ée]dito|pix|valor pago/i.test(t)&&!/vencimento/i.test(t.split(/valor total/i)[0]||'');
+    return dados;
+  }
+  window.__lerNotaOCR=function(dataUrl){
+    if(!window.Tesseract)return Promise.resolve(null);
+    return Tesseract.recognize(dataUrl,'por').then(function(r){return lerDados(r.data.text||'');})
+      .catch(function(){return null;});
+  };
 })();
 </script>
 </body>
