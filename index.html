@@ -660,16 +660,17 @@ button {
   position: relative;
   border: 1px solid #e2e8f0;
   background: #ffffff;
-  border-radius: 12px;
-  padding: 11px 6px 10px;
+  border-radius: 13px;
+  padding: 13px 6px 11px;
   text-align: center;
   cursor: pointer;
   color: #1f2428;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  transition: border-color .15s, background .15s, transform .12s;
+  justify-content: flex-start;
+  gap: 6px;
+  transition: border-color .15s, background .15s, box-shadow .15s, transform .12s;
 }
 
 .loja:hover {
@@ -681,19 +682,17 @@ button {
   transform: scale(.97);
 }
 
-.loja-sigla {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+.loja-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   background: var(--gestor-soft);
   color: var(--gestor-red);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  transition: background .15s, color .15s;
+  flex-shrink: 0;
+  transition: background .15s, color .15s, transform .15s;
 }
 
 .loja strong {
@@ -704,7 +703,7 @@ button {
   color: #1f2428;
 }
 
-.loja span {
+.loja-sub {
   display: block;
   font-size: 10px;
   color: #64748b;
@@ -713,22 +712,32 @@ button {
 
 .loja[aria-checked="true"] {
   border: 1.5px solid var(--takeat-red);
-  background: #fff5f5;
+  background: #fff6f6;
+  box-shadow: 0 2px 8px rgba(200, 19, 27, 0.08);
 }
 
-.loja[aria-checked="true"] .loja-sigla {
+.loja[aria-checked="true"] .loja-icon {
   background: var(--takeat-red);
   color: #ffffff;
+  transform: scale(1.03);
 }
 
 .loja[aria-checked="true"]::after {
   content: "✓";
   position: absolute;
-  top: 5px;
-  right: 7px;
+  top: 6px;
+  right: 6px;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: var(--takeat-red);
+  color: #ffffff;
   font-size: 10px;
   font-weight: 800;
-  color: var(--takeat-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 /* ===== 2. Captura de Foto / PDF ===== */
@@ -859,8 +868,8 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 8px 10px;
   background: #ffffff;
   border-top: 1px solid #f1f5f9;
   font-size: 11.5px;
@@ -872,6 +881,15 @@ button {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 500;
+  min-width: 0;
+  flex: 1;
+}
+
+.preview-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 /* ===== 3. Formulário Takeat & Conferência Opcional ===== */
@@ -943,18 +961,41 @@ form {
 }
 
 .campos-opcionais {
-  padding: 0 14px 14px;
+  padding: 12px 14px 14px;
   border-top: 1px solid #f1f5f9;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
+}
+
+.ocr-scan-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--gestor-soft);
+  border: 1px solid var(--gestor-border);
+  color: var(--gestor-red);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ocr-scan-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(168, 39, 67, 0.25);
+  border-top-color: var(--gestor-red);
+  animation: spin .8s linear infinite;
+  flex-shrink: 0;
 }
 
 .ajuda {
   font-size: 11.5px;
   color: #64748b;
-  line-height: 1.5;
-  margin: 10px 0 0;
+  line-height: 1.48;
+  margin: 0;
 }
 
 .ajuda.centro {
@@ -962,73 +1003,175 @@ form {
   margin: 2px 0 0;
 }
 
-label.tk-field {
+.tk-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tk-field-label {
+  font-size: 11px;
   font-weight: 600;
   color: #475569;
+  letter-spacing: .01em;
+}
+
+.tk-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.tk-input-prefix {
+  position: absolute;
+  left: 11px;
+  display: inline-flex;
+  align-items: center;
+  color: #94a3b8;
+  font-size: 12.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.tk-select-arrow {
+  position: absolute;
+  right: 11px;
+  color: #64748b;
+  pointer-events: none;
 }
 
 .tk-field input,
 .tk-field select {
   width: 100%;
-  height: 42px;
-  padding: 8px 12px;
-  border: 1px solid #d0d4dc;
-  border-radius: 9px;
-  background: #ffffff;
+  max-width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d7dce4;
+  border-radius: 10px;
+  background: #f8fafc;
   color: #1f2428;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
-  transition: border-color .15s, box-shadow .15s;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+
+.tk-field input.com-prefixo {
+  padding-left: 36px;
+}
+
+.tk-field input.valor-input {
+  padding-left: 36px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Corrige largura e altura nativa do input[type="date"] no Safari iOS */
+.tk-field input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  line-height: 42px;
+  text-align: left;
+  padding-right: 12px;
+}
+
+.tk-field select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 34px;
+  text-overflow: ellipsis;
 }
 
 .tk-field input::placeholder {
   color: #94a3b8;
+  font-weight: 400;
 }
 
 .tk-field input:focus,
 .tk-field select:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(200, 19, 27, 0.1);
+  background: #ffffff;
+  border-color: var(--gestor-red);
+  box-shadow: 0 0 0 3px rgba(168, 39, 67, 0.12);
 }
 
-.tk-field input[readonly] {
-  background: #f8fafc;
-  color: #64748b;
-  border-color: #e2e8f0;
+.tk-field input.campo-lido,
+.tk-field select.campo-lido {
+  background: #f0fdf4;
+  border-color: #86efac;
 }
 
 .grade2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  align-items: end;
 }
 
-.check-box {
+/* Controle segmentado Em aberto / Pago */
+.seg-pago {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  height: 44px;
+  padding: 3px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.seg-pago button {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s, box-shadow .15s;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.seg-pago button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #1f2428;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.seg-pago button[data-pago="true"][aria-pressed="true"] {
+  background: var(--green);
+  color: #ffffff;
+}
+
+.form-meta-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.conta-pill-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  height: 42px;
-  margin-top: auto;
-  padding: 0 10px;
-  border: 1px solid #e2e8f0;
+  padding: 8px 11px;
   border-radius: 9px;
   background: #f8fafc;
-  font-size: 12px;
-  font-weight: 600;
-  color: #334155;
-  cursor: pointer;
+  border: 1px solid #e2e8f0;
+  font-size: 11.5px;
+  color: #475569;
 }
 
-.check-box input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--takeat-red);
-  margin: 0;
+.conta-pill-row strong {
+  color: #1f2428;
+  font-weight: 700;
 }
 
 .drive-chip {
@@ -1036,10 +1179,11 @@ label.tk-field {
   color: #475569;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: 9px;
+  padding: 8px 11px;
   line-height: 1.45;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ===== Botões Takeat ===== */
@@ -1973,52 +2117,85 @@ label.tk-field {
           </div>
           <figcaption>
             <span id="previewNome"></span>
-            <button type="button" id="trocarFoto" class="btn btn--mini">Trocar</button>
+            <div class="preview-btns">
+              <button type="button" id="btnReescanear" class="btn btn--mini">Reescanear</button>
+              <button type="button" id="trocarFoto" class="btn btn--mini">Trocar</button>
+            </div>
           </figcaption>
         </figure>
-
-        <button type="button" id="btnExemplo" class="btn btn--fantasma">Carregar exemplo lido pelo Muse</button>
       </section>
 
-      <!-- 3. Conferência opcional + Envio -->
+      <!-- 3. Conferência dos dados + Envio -->
       <form id="formNota" novalidate>
         <details id="detalhesDados" class="dados-accordion">
           <summary>
-            <span class="summary-left"><span class="tk-step-num">3</span> Conferência dos dados</span>
+            <span class="summary-left"><span class="tk-step-num">3</span> Informações da nota</span>
             <span class="summary-right">
               <span id="badgeDados" class="badge-dados">Automático</span>
               <svg class="summary-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </span>
           </summary>
           <div class="campos-opcionais">
-            <p class="ajuda">Preenchimento opcional: se enviar direto, o Muse extrai fornecedor, valor, vencimento e classifica o centro de custo.</p>
-            <label class="tk-field">Fornecedor
-              <input id="fFornecedor" type="text" placeholder="Ex.: Atacadão" autocomplete="off">
-            </label>
-            <div class="grade2">
-              <label class="tk-field">Valor (R$)
-                <input id="fValor" type="text" inputmode="decimal" placeholder="0,00">
-              </label>
-              <label class="tk-field">Vencimento
-                <input id="fVencimento" type="date">
-              </label>
+            <div id="ocrScanBanner" class="ocr-scan-banner" hidden>
+              <span class="ocr-scan-spinner" aria-hidden="true"></span>
+              <span>Muse escaneando fornecedor, valor, vencimento e categoria…</span>
             </div>
-            <label class="tk-field">Centro de custo (Takeat Gestor)
-              <select id="fCategoria"></select>
+
+            <label class="tk-field">
+              <span class="tk-field-label">Fornecedor</span>
+              <div class="tk-input-wrap">
+                <span class="tk-input-prefix" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </span>
+                <input id="fFornecedor" class="com-prefixo" type="text" placeholder="Lido automaticamente da nota" autocomplete="off">
+              </div>
             </label>
-            <label class="tk-field">Descrição / observação
-              <input id="fDescricao" type="text" placeholder="Ex.: papel acoplado" autocomplete="off">
-            </label>
+
             <div class="grade2">
-              <label class="tk-field">Conta bancária
-                <input id="fConta" type="text" value="Geral" readonly>
+              <label class="tk-field">
+                <span class="tk-field-label">Valor total</span>
+                <div class="tk-input-wrap">
+                  <span class="tk-input-prefix" aria-hidden="true">R$</span>
+                  <input id="fValor" class="valor-input" type="text" inputmode="decimal" placeholder="0,00">
+                </div>
               </label>
-              <label class="check-box">
-                <input id="fPago" type="checkbox">
-                <span>Já foi pago</span>
-              </label>
+
+              <div class="tk-field">
+                <span class="tk-field-label">Situação</span>
+                <div class="seg-pago" id="segPago" role="group" aria-label="Situação do pagamento">
+                  <button type="button" data-pago="false" aria-pressed="true">Em aberto</button>
+                  <button type="button" data-pago="true" aria-pressed="false">Já pago</button>
+                </div>
+                <input id="fPago" type="checkbox" hidden>
+              </div>
             </div>
-            <p class="drive-chip" id="destinoDrive"></p>
+
+            <label class="tk-field">
+              <span class="tk-field-label">Data de vencimento</span>
+              <input id="fVencimento" type="date">
+            </label>
+
+            <label class="tk-field">
+              <span class="tk-field-label">Centro de custo (Takeat Gestor)</span>
+              <div class="tk-input-wrap">
+                <select id="fCategoria"></select>
+                <svg class="tk-select-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </label>
+
+            <label class="tk-field">
+              <span class="tk-field-label">Descrição / itens</span>
+              <input id="fDescricao" type="text" placeholder="Ex.: papel acoplado, insumos" autocomplete="off">
+            </label>
+
+            <div class="form-meta-footer">
+              <div class="conta-pill-row">
+                <span>Conta no Takeat Gestor</span>
+                <strong id="contaExibicao">Geral</strong>
+                <input id="fConta" type="hidden" value="Geral">
+              </div>
+              <p class="drive-chip" id="destinoDrive"></p>
+            </div>
           </div>
         </details>
 
@@ -2114,12 +2291,12 @@ label.tk-field {
           <small>Abrir pasta FPARK TEIXEIRA no Google Drive</small>
         </a>
 
-        <button type="button" id="btnCardExemplo" class="hub-management-card">
+        <button type="button" id="btnCardContas" class="hub-management-card">
           <span class="hub-management-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/><line x1="7" y1="17" x2="11" y2="17"/></svg>
           </span>
-          <strong>Simular Nota Lida</strong>
-          <small>Preencher exemplo real (Atacadão · R$ 85,00) para demonstração</small>
+          <strong>Acompanhar Contas</strong>
+          <small>Consultar fila, status de envio e reenviar notas pendentes</small>
         </button>
       </div>
 
@@ -2489,12 +2666,22 @@ function fecharDropdownLoja() {
   $("btnLojaHeader").setAttribute("aria-expanded", "false");
 }
 
+function iconeLojaSvg(lojaId) {
+  if (lojaId === "house-teixeira") {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L4.8 4h14.4L21 9.5"/><path d="M3 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 4 0 2.5 2.5 0 0 0 4 0 2.5 2.5 0 0 0 5 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>`;
+  }
+  if (lojaId === "house-eunapolis") {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>`;
+  }
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h20"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M5 10v10"/><path d="M19 10v10"/><path d="M2 20h20"/><path d="M9 14h6v6H9z"/></svg>`;
+}
+
 function montarLojas() {
   $("lojas").innerHTML = CFG.lojas.map((loja) => `
     <button type="button" class="loja" role="radio" aria-checked="false" data-loja="${escapar(loja.id)}">
-      <span class="loja-sigla">${escapar(siglaLoja(loja))}</span>
+      <div class="loja-icon">${iconeLojaSvg(loja.id)}</div>
       <strong>${escapar(loja.nome)}</strong>
-      <span>${escapar(loja.detalhe)}</span>
+      <span class="loja-sub">${escapar(loja.detalhe)}</span>
     </button>`).join("");
 
   $("listaLojasDropdown").innerHTML = CFG.lojas.map((loja) => `
@@ -2583,10 +2770,23 @@ function reduzirFoto(arquivo) {
 function abortarLeitura() {
   estado.leituraSeq += 1;
   $("previewBox")?.classList.remove("lendo-ocr");
+  if ($("ocrScanBanner")) $("ocrScanBanner").hidden = true;
   if (estado.leituraCtrl) {
     try { estado.leituraCtrl.abort(); } catch { /* ignora */ }
     estado.leituraCtrl = null;
   }
+}
+function definirSituacaoPago(pago) {
+  const marcado = !!pago;
+  $("fPago").checked = marcado;
+  document.querySelectorAll("#segPago button").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.pago === String(marcado)));
+  });
+}
+function limparDestaquesLidos() {
+  ["fFornecedor", "fValor", "fVencimento", "fCategoria", "fDescricao"].forEach((id) => {
+    $(id)?.classList.remove("campo-lido");
+  });
 }
 function limparCamposOpcionais() {
   $("fFornecedor").value = "";
@@ -2594,7 +2794,8 @@ function limparCamposOpcionais() {
   $("fVencimento").value = "";
   $("fCategoria").value = "";
   $("fDescricao").value = "";
-  $("fPago").checked = false;
+  definirSituacaoPago(false);
+  limparDestaquesLidos();
   estado.camposEditados.clear();
   atualizarBadgeDados("auto");
 }
@@ -2626,6 +2827,66 @@ function mostrarPreview(rotuloDoc) {
   $("previewBox").hidden = false;
 }
 
+function normalizarTextoSimples(txt) {
+  return String(txt || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function normalizarDataISO(v) {
+  if (!v) return "";
+  const s = String(v).trim();
+  const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (iso) {
+    return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
+  }
+  const br = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+  if (br) {
+    const ano = br[3].length === 2 ? `20${br[3]}` : br[3];
+    return `${ano}-${br[2].padStart(2, "0")}-${br[1].padStart(2, "0")}`;
+  }
+  return "";
+}
+
+function normalizarPago(v) {
+  if (typeof v === "boolean") return v;
+  if (typeof v === "number") return v === 1;
+  const s = normalizarTextoSimples(v);
+  return s === "true" || s === "sim" || s === "pago" || s === "1";
+}
+
+function resolverCategoria(catTexto) {
+  if (!catTexto) return "";
+  const sel = $("fCategoria");
+  const opts = Array.from(sel.options).filter((o) => o.value);
+  const exata = opts.find((o) => o.value === catTexto);
+  if (exata) return exata.value;
+
+  const alvo = normalizarTextoSimples(catTexto);
+  if (!alvo) return "";
+
+  const semAcento = opts.find((o) => normalizarTextoSimples(o.value) === alvo);
+  if (semAcento) return semAcento.value;
+
+  const alvoParte = normalizarTextoSimples(String(catTexto).split(":").pop());
+  const parcial = opts.find((o) => {
+    const nOpt = normalizarTextoSimples(o.value);
+    const nParte = normalizarTextoSimples(o.value.split(":").pop());
+    return nOpt.includes(alvoParte) || alvoParte.includes(nParte) || nParte.includes(alvoParte);
+  });
+  if (parcial) return parcial.value;
+
+  // Se o receptor trouxe uma categoria válida nova, adiciona para não perder
+  const optNova = document.createElement("option");
+  optNova.value = String(catTexto).trim();
+  optNova.textContent = String(catTexto).trim();
+  sel.appendChild(optNova);
+  return optNova.value;
+}
+
 async function lerNotaRapido(seqAtual) {
   const endpoint = obterEndpoint();
   if (!endpoint || !estado.fotoDataUrl) {
@@ -2636,8 +2897,14 @@ async function lerNotaRapido(seqAtual) {
   const ctrl = new AbortController();
   estado.leituraCtrl = ctrl;
   if (!estado.ehDocumento) $("previewBox").classList.add("lendo-ocr");
-  museDiz("Lendo os dados da nota… se preferir, pode tocar em Enviar direto sem esperar.", 1, "ativo", "Lendo nota");
-  const timer = setTimeout(() => ctrl.abort(), 25000);
+  if ($("ocrScanBanner")) $("ocrScanBanner").hidden = false;
+  $("detalhesDados")?.setAttribute("open", "");
+  if ($("badgeDados")) {
+    $("badgeDados").textContent = "Escaneando…";
+    $("badgeDados").className = "badge-dados";
+  }
+  museDiz("Escaneando a nota… estou extraindo fornecedor, valor, vencimento e categoria.", 1, "ativo", "Escaneando");
+  const timer = setTimeout(() => ctrl.abort(), 28000);
   try {
     const payload = { acao: "ler", foto: estado.fotoDataUrl, fotoNome: estado.fotoNome };
     const chave = obterChave();
@@ -2653,32 +2920,68 @@ async function lerNotaRapido(seqAtual) {
     const r = await resp.json();
     if (seqAtual !== estado.leituraSeq) return;
     if (!r || !r.ok || !r.dados) throw new Error((r && r.erro) || "sem dados");
+
     const d = r.dados;
-    if (d.fornecedor && !estado.camposEditados.has("fFornecedor")) $("fFornecedor").value = d.fornecedor;
-    if (d.valor != null && !isNaN(Number(d.valor)) && !estado.camposEditados.has("fValor")) {
-      $("fValor").value = Number(d.valor).toFixed(2).replace(".", ",");
+    let camposLidos = 0;
+
+    const forn = String(d.fornecedor || d.estabelecimento || d.emitente || "").trim();
+    if (forn && !estado.camposEditados.has("fFornecedor")) {
+      $("fFornecedor").value = forn;
+      $("fFornecedor").classList.add("campo-lido");
+      camposLidos += 1;
     }
-    if (d.vencimento && !estado.camposEditados.has("fVencimento")) $("fVencimento").value = d.vencimento;
-    if (d.categoria && !estado.camposEditados.has("fCategoria")) {
-      const existe = Array.from($("fCategoria").options).some((o) => o.value === d.categoria);
-      if (existe) $("fCategoria").value = d.categoria;
+
+    const valNum = parseValor(d.valor ?? d.valorTotal ?? d.total);
+    if (valNum != null && !isNaN(valNum) && !estado.camposEditados.has("fValor")) {
+      $("fValor").value = valNum.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      $("fValor").classList.add("campo-lido");
+      camposLidos += 1;
     }
-    if (d.descricao && !estado.camposEditados.has("fDescricao")) $("fDescricao").value = d.descricao;
-    if (d.jaPago != null && !estado.camposEditados.has("fPago")) $("fPago").checked = !!d.jaPago;
+
+    const vencISO = normalizarDataISO(d.vencimento || d.dataVencimento || d.data);
+    if (vencISO && !estado.camposEditados.has("fVencimento")) {
+      $("fVencimento").value = vencISO;
+      $("fVencimento").classList.add("campo-lido");
+      camposLidos += 1;
+    }
+
+    const catResolvida = resolverCategoria(d.categoria || d.centroCusto || d.centro_custo);
+    if (catResolvida && !estado.camposEditados.has("fCategoria")) {
+      $("fCategoria").value = catResolvida;
+      $("fCategoria").classList.add("campo-lido");
+      camposLidos += 1;
+    }
+
+    const desc = String(d.descricao || d.itens || d.observacao || "").trim();
+    if (desc && !estado.camposEditados.has("fDescricao")) {
+      $("fDescricao").value = desc;
+      $("fDescricao").classList.add("campo-lido");
+      camposLidos += 1;
+    }
+
+    const pagoBruto = d.jaPago ?? d.pago;
+    if (pagoBruto != null && !estado.camposEditados.has("fPago")) {
+      definirSituacaoPago(normalizarPago(pagoBruto));
+    }
+
     $("detalhesDados")?.setAttribute("open", "");
-    atualizarBadgeDados("lido");
+    if ($("badgeDados")) {
+      $("badgeDados").textContent = camposLidos >= 4 ? `${camposLidos}/5 lidos ✓` : `${camposLidos} lido(s)`;
+      $("badgeDados").className = camposLidos > 0 ? "badge-dados lido" : "badge-dados";
+    }
     atualizarDestino();
+
     const seg = Math.max(1, Math.round((Date.now() - inicio) / 1000));
-    const valorTxt = d.valor != null && !isNaN(Number(d.valor))
-      ? " · R$ " + Number(d.valor).toFixed(2).replace(".", ",")
-      : "";
-    museDiz(`Leitura concluída em ${seg}s: ${d.fornecedor || "fornecedor a confirmar"}${valorTxt}. Confira ou toque em Enviar.`, 2, "sucesso", "Dados lidos");
+    const valorTxt = valNum != null ? " · " + moeda(valNum) : "";
+    museDiz(`Escaneado em ${seg}s (${camposLidos}/5 campos): ${forn || "fornecedor a confirmar"}${valorTxt}. Confira e toque em Enviar.`, 2, "sucesso", "Nota lida ✓");
   } catch {
     if (seqAtual !== estado.leituraSeq) return;
-    museDiz("Pré-leitura indisponível agora — toque em Enviar que eu extraio tudo no servidor.", 1, "pronto", "Pronto p/ envio");
+    atualizarBadgeDados("auto");
+    museDiz("Não consegui ler na prévia agora — toque em Reescanear ou envie direto que eu leio no servidor.", 1, "pronto", "Pronto p/ envio");
   } finally {
     clearTimeout(timer);
     $("previewBox")?.classList.remove("lendo-ocr");
+    if ($("ocrScanBanner")) $("ocrScanBanner").hidden = true;
     if (estado.leituraCtrl === ctrl) estado.leituraCtrl = null;
   }
 }
@@ -2728,28 +3031,6 @@ async function aoEscolherFoto(arquivo) {
   atualizarDestino();
   const seqAtual = estado.leituraSeq;
   lerNotaRapido(seqAtual);
-}
-
-/* ---------- Exemplo real ---------- */
-function carregarExemplo() {
-  mudarAba("lancar");
-  abortarLeitura();
-  limparArquivoSelecionado();
-  estado.exemplo = true;
-  const lojaEx = CFG.lojas.find((l) => l.id === "house-eunapolis") || CFG.lojas[0];
-  if (lojaEx) selecionarLoja(lojaEx.id);
-  $("fFornecedor").value = "Atacadão (WMS Supermercados)";
-  $("fValor").value = "85,00";
-  $("fVencimento").value = "2026-12-09";
-  $("fCategoria").value = "Insumos: Embalagem";
-  $("fDescricao").value = "papel acoplado";
-  $("fPago").checked = true;
-  $("detalhesDados")?.setAttribute("open", "");
-  atualizarBadgeDados("lido");
-  estado.fotoNome = "exemplo-nota-atacadao.jpg";
-  estado.fotoExt = "jpg";
-  museDiz("Exemplo real carregado: Atacadão Eunápolis, papel acoplado, R$ 85,00 (09/12/2026), Insumos: Embalagem. Demonstração sem envio real.", 2, "sucesso", "Demonstração");
-  atualizarDestino();
 }
 
 /* ---------- Formulário e Envio ---------- */
@@ -3216,7 +3497,9 @@ async function iniciar() {
     `<option value="">Automático (classificar na leitura)</option>` +
     CFG.categorias.map((c) => `<option value="${escapar(c)}">${escapar(c)}</option>`).join("");
   $("fConta").value = CFG.contaGestor || "Geral";
+  if ($("contaExibicao")) $("contaExibicao").textContent = CFG.contaGestor || "Geral";
   $("fVencimento").value = "";
+  definirSituacaoPago(false);
 
   const endpointSalvo = localStorage.getItem(CHAVE_ENDPOINT);
   $("fEndpoint").value = endpointSalvo !== null ? endpointSalvo : (CFG.endpointEnvio || "");
@@ -3247,7 +3530,16 @@ async function iniciar() {
   $("btnHeaderRefresh").addEventListener("click", consultarStatusFila);
   $("btnVerFilaRapido").addEventListener("click", () => mudarAba("fila"));
   $("btnTestarConexao").addEventListener("click", testarConexaoReceptor);
-  $("btnCardExemplo").addEventListener("click", carregarExemplo);
+  $("btnCardContas").addEventListener("click", () => mudarAba("fila"));
+
+  // Controle segmentado Em aberto / Já pago
+  $("segPago").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-pago]");
+    if (!btn) return;
+    definirSituacaoPago(btn.dataset.pago === "true");
+    estado.camposEditados.add("fPago");
+    atualizarBadgeDados("editado");
+  });
 
   // Interação ao tocar no avatar do Muse
   const tocarMuse = () => {
@@ -3274,10 +3566,11 @@ async function iniciar() {
   });
 
   // Edição manual nos campos opcionais
-  ["fFornecedor", "fValor", "fVencimento", "fCategoria", "fDescricao", "fPago"].forEach((id) => {
-    const evento = id === "fCategoria" || id === "fPago" || id === "fVencimento" ? "change" : "input";
+  ["fFornecedor", "fValor", "fVencimento", "fCategoria", "fDescricao"].forEach((id) => {
+    const evento = id === "fCategoria" || id === "fVencimento" ? "change" : "input";
     $(id).addEventListener(evento, () => {
       estado.camposEditados.add(id);
+      $(id).classList.remove("campo-lido");
       atualizarBadgeDados("editado");
       if (id === "fVencimento" || id === "fCategoria") atualizarDestino();
     });
@@ -3287,8 +3580,14 @@ async function iniciar() {
     const arq = ev.target.files && ev.target.files[0];
     aoEscolherFoto(arq);
   });
+  $("btnReescanear").addEventListener("click", () => {
+    if (!estado.fotoDataUrl) return;
+    abortarLeitura();
+    estado.camposEditados.clear();
+    limparDestaquesLidos();
+    lerNotaRapido(estado.leituraSeq);
+  });
   $("trocarFoto").addEventListener("click", () => $("fotoInput").click());
-  $("btnExemplo").addEventListener("click", carregarExemplo);
   $("btnAtualizarStatus").addEventListener("click", consultarStatusFila);
   $("formNota").addEventListener("submit", enviarNota);
 
