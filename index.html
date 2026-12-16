@@ -3219,7 +3219,7 @@ async function enviarNota(ev) {
   const caminhoDrive = destinoDrive(estado.loja, dados.vencimento, dados.categoria, extAtual);
 
   const nota = {
-    id: "nota-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 14)),
+    id: (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 14)),
     criadaEm: new Date().toISOString(),
     exemplo: ehExemplo,
     miniatura: estado.fotoMiniatura || null,
@@ -3239,8 +3239,8 @@ async function enviarNota(ev) {
     $("btnEnviarTexto").textContent = "Enviando nota…";
     museDiz("Transmitindo nota para o receptor do Muse…", 2, "ativo", "Enviando");
     try {
-      await postarNotaNoEndpoint(endpoint, nota, arquivoAtual);
       if (window.__firebaseNotas) window.__firebaseNotas.registrar(nota);
+      await postarNotaNoEndpoint(endpoint, nota, arquivoAtual);
       nota.comentarios.push({ quando: new Date().toISOString(), texto: "Entregue ao receptor. O Muse salva no Drive e lança no Takeat Gestor." });
       museDiz("Nota entregue! Pode fotografar a próxima ou acompanhar na aba Contas.", 3, "sucesso", "Entregue ✓");
       limparArquivoSelecionado();
@@ -3311,8 +3311,8 @@ async function reenviarNota(id) {
   montarFila();
   museDiz(`Reenviando nota da ${nota.lojaNome || "unidade"}…`, 2, "ativo", "Reenviando");
   try {
-    await postarNotaNoEndpoint(endpoint, nota, arquivo);
     if (window.__firebaseNotas) window.__firebaseNotas.registrar(nota);
+    await postarNotaNoEndpoint(endpoint, nota, arquivo);
     await removerArquivoLocal(id);
     nota.temArquivoOffline = false;
     nota.comentarios.push({ quando: new Date().toISOString(), texto: "Reenvio concluído com sucesso! Entregue ao Muse." });
