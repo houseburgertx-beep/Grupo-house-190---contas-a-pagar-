@@ -130,6 +130,44 @@ footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;dis
   .resumo{grid-template-columns:repeat(2,1fr)}.selo-ia{display:none}
   .topo h1{font-size:1.34rem}.cartao{padding:19px}
 }
+
+/* ===== camada animada ===== */
+.topo h1{background:linear-gradient(90deg,#fff8ec,#ffb347,#ff8a1e,#fff8ec);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:brilhoTexto 5s linear infinite}
+@keyframes brilhoTexto{to{background-position:220% 0}}
+.avatar--topo{animation:flutua 3.2s ease-in-out infinite}
+.avatar--muse{animation:flutua 3.8s ease-in-out infinite}
+@keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.muse-box{position:relative;overflow:hidden}
+.muse-box::after{content:"";position:absolute;inset:-40%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 78%,rgba(255,138,30,.22) 88%,transparent 100%);
+  animation:gira 7s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.muse-box>*{position:relative;z-index:1}
+.upload-icone{animation:pulsa 1.8s ease-in-out infinite;display:inline-block}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.14) rotate(-4deg)}}
+.upload{position:relative;overflow:hidden}
+.upload::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,179,71,.35) 50%,transparent 70%);
+  transform:translateX(-120%);animation:varre 3.4s ease-in-out infinite}
+@keyframes varre{55%,100%{transform:translateX(120%)}}
+.loja{overflow:hidden}
+.loja[aria-checked="true"]{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.045) translateY(-3px)}100%{transform:translateY(-3px)}}
+.btn--principal{background-size:200% 100%;animation:fluxo 3s linear infinite}
+@keyframes fluxo{to{background-position:200% 0}}
+.preview{position:relative}
+.preview::after{content:"";position:absolute;left:4%;right:4%;height:3px;border-radius:99px;top:8%;
+  background:linear-gradient(90deg,transparent,#ff8a1e,transparent);box-shadow:0 0 18px #ff8a1e;
+  animation:scan 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes scan{0%,100%{top:6%}50%{top:90%}}
+.etapas li.atual .bolinha{animation:anel 1.6s ease-out infinite}
+@keyframes anel{0%{box-shadow:0 0 0 0 rgba(255,138,30,.45)}100%{box-shadow:0 0 0 12px rgba(255,138,30,0)}}
+.confete{position:fixed;inset:0;pointer-events:none;z-index:50}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:60;opacity:0;
+  background:#1c1108;color:#fff3df;padding:14px 20px;border-radius:16px;font-weight:800;font-size:.95rem;
+  box-shadow:0 18px 40px rgba(0,0,0,.4);transition:.35s cubic-bezier(.2,1.4,.4,1);max-width:92vw;text-align:center}
+.toast.mostra{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -610,6 +648,36 @@ function iniciar() {
 }
 document.addEventListener("DOMContentLoaded", iniciar);
 
+</script>
+
+<script>
+(function(){
+  // confete + toast quando uma nota entra na fila
+  var fila=document.getElementById('fila');
+  function confete(){
+    var c=document.createElement('canvas');c.className='confete';document.body.appendChild(c);
+    var x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+    var cores=['#e03e1a','#ff8a1e','#ffb347','#1f9d63','#fff3df'],ps=[];
+    for(var i=0;i<130;i++)ps.push({x:innerWidth/2+(Math.random()-.5)*240,y:innerHeight*.72,
+      vx:(Math.random()-.5)*13,vy:-Math.random()*13-6,s:Math.random()*8+4,
+      r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,cor:cores[i%5]});
+    var t0=performance.now();
+    (function anima(t){var dt=Math.min(32,t-(anima.p||t));anima.p=t;x.clearRect(0,0,c.width,c.height);
+      ps.forEach(function(p){p.vy+=.32*dt/16;p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.r+=p.vr*dt/16;
+        x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.cor;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);x.restore();});
+      if(t-t0<2600)requestAnimationFrame(anima);else c.remove();})(t0);
+  }
+  function toast(msg){var d=document.createElement('div');d.className='toast';d.textContent=msg;
+    document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('mostra')});
+    setTimeout(function(){d.classList.remove('mostra');setTimeout(function(){d.remove()},400)},3400);}
+  if(fila){var antes=fila.children.length;
+    new MutationObserver(function(){if(fila.children.length>antes){confete();
+      toast('🎉 Nota enviada! O Muse já tá cuidando dela.');}antes=fila.children.length;})
+      .observe(fila,{childList:true});}
+  // vibração leve ao escolher loja / enviar
+  document.addEventListener('click',function(e){
+    if(e.target.closest('.loja,.btn--principal')&&navigator.vibrate)navigator.vibrate(12);});
+})();
 </script>
 </body>
 </html>
