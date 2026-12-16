@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muse · Notas e Contas a Pagar — House 190</title>
+<meta name="description" content="Gerente joga a foto da nota, o Muse lê, organiza no Drive e lança a conta a pagar no Gestor da Takeat.">
+<meta name="theme-color" content="#1d130b">
+<style>
+:root{
+  --fundo:#17100a; --fundo2:#211710; --cartao:#fffaf2; --tinta:#2a1c10;
+  --suave:#7a6753; --linha:#ead9c3; --acento:#c8401f; --acento2:#e8842c;
+  --verde:#2e7d4f; --amarelo:#b97d10; --vermelho:#b3261e; --raio:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--tinta);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(900px 420px at 85% -80px, rgba(232,132,44,.35), transparent 60%),
+    radial-gradient(700px 380px at -10% 240px, rgba(200,64,31,.28), transparent 60%),
+    linear-gradient(180deg,var(--fundo),var(--fundo2) 340px,#f3e7d3 341px,#f3e7d3);
+  min-height:100vh;
+}
+.topo{
+  display:flex; align-items:center; gap:14px; max-width:680px; margin:0 auto;
+  padding:22px 18px 14px; color:#fff7ea;
+}
+.topo h1{font-size:1.35rem; margin:0; letter-spacing:.2px}
+.topo p{margin:3px 0 0; color:#e8d5ba; font-size:.9rem}
+.avatar{border-radius:50%; object-fit:cover; background:#f6ead6; flex:none}
+.avatar--topo{width:58px;height:58px;border:3px solid rgba(255,247,234,.85)}
+.avatar--muse{width:74px;height:74px;border:3px solid var(--linha)}
+.avatar--rodape{width:34px;height:34px}
+.selo-ia{
+  margin-left:auto; flex:none; font-size:.72rem; font-weight:700; letter-spacing:.06em;
+  text-transform:uppercase; color:#ffe9c9; border:1px solid rgba(255,233,201,.5);
+  padding:6px 10px; border-radius:999px;
+}
+main{max-width:680px; margin:0 auto; padding:6px 14px 28px; display:grid; gap:14px}
+.cartao{
+  background:var(--cartao); border:1px solid var(--linha); border-radius:var(--raio);
+  padding:18px; box-shadow:0 10px 28px rgba(42,28,16,.10);
+}
+.cartao h2{margin:0 0 14px; font-size:1.05rem; display:flex; align-items:center; gap:10px}
+.passo{
+  display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%;
+  background:linear-gradient(135deg,var(--acento),var(--acento2)); color:#fff; font-size:.85rem;
+}
+.muse-box{display:flex; gap:16px; align-items:flex-start}
+.muse-fala strong{font-size:1rem}
+.muse-fala p{margin:4px 0 0; line-height:1.5; color:#43301d}
+.etapas{list-style:none; margin:14px 0 0; padding:0; display:grid; gap:7px; font-size:.9rem}
+.etapas li{display:flex; gap:9px; align-items:center; color:var(--suave)}
+.etapas .bolinha{
+  width:20px;height:20px;border-radius:50%; flex:none; display:grid; place-items:center;
+  border:2px solid var(--linha); font-size:.68rem; background:#fff;
+}
+.etapas li.feita{color:var(--tinta)}
+.etapas li.feita .bolinha{background:var(--verde); border-color:var(--verde); color:#fff}
+.etapas li.atual{color:var(--tinta); font-weight:600}
+.etapas li.atual .bolinha{border-color:var(--acento2); color:var(--acento)}
+.lojas{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+.loja{
+  border:2px solid var(--linha); background:#fff; border-radius:14px; padding:14px 8px;
+  text-align:center; cursor:pointer; font:inherit; color:var(--tinta);
+}
+.loja strong{display:block; font-size:.95rem; line-height:1.25}
+.loja span{display:block; margin-top:4px; font-size:.74rem; color:var(--suave); line-height:1.3}
+.loja[aria-checked="true"]{border-color:var(--acento); background:#fdf0e4; box-shadow:0 6px 16px rgba(200,64,31,.16)}
+.upload{
+  display:grid; justify-items:center; gap:5px; text-align:center; cursor:pointer;
+  border:2px dashed #d9b98d; border-radius:14px; padding:26px 16px; background:#fffdf8;
+}
+.upload:active{background:#fdf0e4}
+.upload-icone{font-size:2rem}
+.upload-titulo{font-weight:700}
+.upload-sub{font-size:.85rem; color:var(--suave)}
+.preview{margin:14px 0 0}
+.preview img{width:100%; max-height:380px; object-fit:contain; border-radius:14px; background:#efe3cf}
+.preview figcaption{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; font-size:.85rem; color:var(--suave)}
+form{display:grid; gap:13px}
+label{display:grid; gap:6px; font-size:.88rem; font-weight:600}
+input,select{
+  font:inherit; font-weight:400; padding:13px 12px; border:1.5px solid var(--linha);
+  border-radius:12px; background:#fff; color:var(--tinta); width:100%;
+}
+input:focus,select:focus{outline:2px solid var(--acento2); outline-offset:1px; border-color:transparent}
+input[readonly]{background:#f6ead6; color:var(--suave)}
+.grade2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.check{display:flex; align-items:center; gap:10px; padding-top:26px}
+.check input{width:22px;height:22px; accent-color:var(--acento)}
+.ajuda{font-size:.86rem; color:var(--suave); line-height:1.5; margin:0 0 12px}
+.ajuda.centro{text-align:center; margin:10px 0 0}
+.btn{
+  font:inherit; font-weight:700; border:0; border-radius:14px; cursor:pointer;
+  padding:15px 18px; width:100%;
+}
+.btn--principal{background:linear-gradient(135deg,var(--acento),var(--acento2)); color:#fff; font-size:1.02rem; box-shadow:0 10px 22px rgba(200,64,31,.28)}
+.btn--principal:disabled{opacity:.55; box-shadow:none}
+.btn--fantasma{background:transparent; color:var(--acento); border:1.5px solid #ecc9a8; margin-top:12px; padding:12px}
+.btn--mini{width:auto; padding:8px 12px; background:#f6ead6; color:var(--tinta); font-size:.82rem}
+.resumo{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px}
+.resumo div{background:#fff; border:1px solid var(--linha); border-radius:12px; padding:10px 4px; text-align:center}
+.resumo b{display:block; font-size:1.15rem}
+.resumo span{font-size:.7rem; color:var(--suave); text-transform:uppercase; letter-spacing:.04em}
+.fila{display:grid; gap:12px}
+.nota{border:1px solid var(--linha); border-radius:14px; padding:14px; background:#fff}
+.nota-topo{display:flex; gap:12px; align-items:center}
+.nota-topo img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#efe3cf;flex:none}
+.nota-topo strong{display:block; line-height:1.3}
+.nota-topo span{font-size:.82rem; color:var(--suave)}
+.nota-valor{margin-left:auto; text-align:right; font-weight:800; font-size:1.05rem; white-space:nowrap}
+.status{
+  display:inline-block; margin-top:10px; font-size:.76rem; font-weight:700;
+  padding:5px 10px; border-radius:999px; background:#f6ead6; color:var(--amarelo);
+}
+.status--lancada{background:#e2f2e7; color:var(--verde)}
+.status--pendente{background:#fdeeda; color:var(--amarelo)}
+.status--problema{background:#fbe7e4; color:var(--vermelho)}
+.nota-comentarios{list-style:none; margin:12px 0 0; padding:12px 0 0; border-top:1px dashed var(--linha); display:grid; gap:9px}
+.nota-comentarios li{display:flex; gap:9px; font-size:.88rem; line-height:1.45; color:#43301d}
+.nota-comentarios img{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}
+.nota-acoes{display:flex; gap:8px; margin-top:12px}
+.nota-acoes .btn{padding:10px; font-size:.85rem}
+.cartao--discreto{background:#fbf3e4}
+footer{
+  max-width:680px; margin:0 auto; padding:4px 18px 34px; display:flex; gap:10px;
+  align-items:center; color:var(--suave); font-size:.85rem;
+}
+@media (max-width:430px){
+  .lojas{grid-template-columns:1fr 1fr 1fr; gap:7px}
+  .loja{padding:12px 4px}
+  .loja strong{font-size:.84rem}
+  .resumo{grid-template-columns:repeat(2,1fr)}
+  .selo-ia{display:none}
+}
+
+</style>
+</head>
+<body>
+<header class="topo">
+  <img id="avatarTopo" class="avatar avatar--topo" alt="Muse">
+  <div>
+    <h1>Notas &amp; Contas a Pagar</h1>
+    <p>House 190 · com o Muse cuidando de cada nota</p>
+  </div>
+  <span class="selo-ia">IA principal</span>
+</header>
+
+<main>
+  <!-- Muse comentando -->
+  <section class="cartao muse-box" aria-live="polite">
+    <img id="avatarMuse" class="avatar avatar--muse" alt="Muse">
+    <div class="muse-fala">
+      <strong>Muse</strong>
+      <p id="museComentario">Oi! Sou o Muse. Escolhe a loja, joga a foto da nota aqui que eu leio os dados, guardo a foto na pasta certa do Drive e lanço a conta a pagar no Gestor. Vou comentando cada etapa pra você acompanhar.</p>
+      <ol id="museEtapas" class="etapas"></ol>
+    </div>
+  </section>
+
+  <!-- 1. Loja -->
+  <section class="cartao">
+    <h2><span class="passo">1</span> Qual é a loja?</h2>
+    <div class="lojas" id="lojas" role="radiogroup" aria-label="Loja"></div>
+  </section>
+
+  <!-- 2. Foto -->
+  <section class="cartao">
+    <h2><span class="passo">2</span> Foto da nota</h2>
+    <label class="upload" id="uploadBox">
+      <input type="file" id="fotoInput" accept="image/*" capture="environment" hidden>
+      <span class="upload-icone" aria-hidden="true">📸</span>
+      <span class="upload-titulo">Tirar foto ou escolher da galeria</span>
+      <span class="upload-sub">Nota, cupom ou boleto — enquadra o valor e o vencimento</span>
+    </label>
+    <figure id="previewBox" class="preview" hidden>
+      <img id="previewImg" alt="Foto da nota enviada">
+      <figcaption>
+        <span id="previewNome"></span>
+        <button type="button" id="trocarFoto" class="btn btn--mini">Trocar foto</button>
+      </figcaption>
+    </figure>
+    <button type="button" id="btnExemplo" class="btn btn--fantasma">Ver um exemplo já lido pelo Muse</button>
+  </section>
+
+  <!-- 3. Dados -->
+  <section class="cartao">
+    <h2><span class="passo">3</span> Dados da nota</h2>
+    <p class="ajuda">O Muse preenche o que lê da foto. Confere e corrige se precisar — nada é lançado com dado inventado.</p>
+    <form id="formNota" novalidate>
+      <label>Fornecedor
+        <input id="fFornecedor" type="text" placeholder="Ex.: Atacadão" autocomplete="off">
+      </label>
+      <div class="grade2">
+        <label>Valor (R$)
+          <input id="fValor" type="text" inputmode="decimal" placeholder="0,00">
+        </label>
+        <label>Vencimento
+          <input id="fVencimento" type="date">
+        </label>
+      </div>
+      <label>Categoria (centro de custo)
+        <select id="fCategoria"></select>
+      </label>
+      <label>Descrição
+        <input id="fDescricao" type="text" placeholder="Ex.: papel acoplado" autocomplete="off">
+      </label>
+      <div class="grade2">
+        <label>Conta no Gestor
+          <input id="fConta" type="text" value="Geral" readonly>
+        </label>
+        <label class="check">
+          <input id="fPago" type="checkbox">
+          <span>Já foi pago</span>
+        </label>
+      </div>
+      <p class="ajuda" id="destinoDrive"></p>
+      <button type="submit" class="btn btn--principal" id="btnEnviar">Enviar pro Muse lançar</button>
+      <p class="ajuda centro">Forma de pagamento não precisa. Conta sempre <strong>Geral</strong>.</p>
+    </form>
+  </section>
+
+  <!-- Acompanhamento -->
+  <section class="cartao">
+    <h2>Acompanhamento</h2>
+    <div class="resumo" id="resumo"></div>
+    <div id="fila" class="fila"></div>
+    <p id="filaVazia" class="ajuda centro">Nenhuma nota na fila ainda. A primeira que você enviar aparece aqui com o status de cada etapa.</p>
+  </section>
+
+  <!-- Integração -->
+  <section class="cartao cartao--discreto">
+    <h2>Integração</h2>
+    <p class="ajuda">Este app é a porta de entrada. A leitura da nota, a guarda no Drive e o lançamento no Gestor são feitos pelo Muse — nenhum login ou senha fica guardado nesta página.</p>
+    <label>Endpoint de envio (opcional)
+      <input id="fEndpoint" type="url" placeholder="https://…/notas" autocomplete="off">
+    </label>
+    <p class="ajuda" id="endpointStatus"></p>
+  </section>
+</main>
+
+<footer>
+  <img id="avatarRodape" class="avatar avatar--rodape" alt="">
+  <p>Muse cuida das notas das 3 lojas: House Teixeira · House Eunápolis · House Food Park</p>
+</footer>
+
+<script>
+// Configuração do app House Notas & Contas a Pagar.
+// NENHUM segredo, login ou senha entra aqui: esta página é pública.
+// O processamento real (ler a nota, guardar no Drive, lançar no Gestor
+// da Takeat) é feito pelo Muse, fora do navegador.
+window.APP_CONFIG = {
+  // Endpoint opcional que recebe a nota (JSON com os dados + foto em base64).
+  // Deixe vazio para a nota ficar na fila local como "pendente pro Muse".
+  // Também pode ser definido na própria tela, no cartão "Integração".
+  endpointEnvio: "",
+
+  lojas: [
+    { id: "house-teixeira", nome: "House Teixeira", detalhe: "House 190 Hamburgueria", pastaDrive: "HOUSE TEIXEIRA" },
+    { id: "house-eunapolis", nome: "House Eunápolis", detalhe: "House 190 Eunápolis", pastaDrive: "HOUSE EUNÁPOLIS" },
+    { id: "house-food-park", nome: "House Food Park", detalhe: "Food Park Teixeira", pastaDrive: "FPARK TEIXEIRA" }
+  ],
+
+  // Centro de custo do Gestor da Takeat (conta sempre "Geral",
+  // forma de pagamento não é exigida).
+  categorias: [
+    "Insumos: Matéria Prima",
+    "Insumos: Embalagem",
+    "Insumos: Bebida",
+    "Insumos: Suco",
+    "Insumos: Central de Produção",
+    "Material de Consumo: Limpeza",
+    "Material de Consumo: Material de Escritório",
+    "Material de Consumo: Utensílios de Cozinha",
+    "Despesas e Utilidades Prediais: Aluguel",
+    "Despesas e Utilidades Prediais: Energia",
+    "Despesas e Utilidades Prediais: Água (Embasa)",
+    "Despesas e Utilidades Prediais: Gás",
+    "Despesas e Utilidades Prediais: Internet",
+    "Despesas e Utilidades Prediais: Telefone",
+    "Despesas e Utilidades Prediais: Manutenção",
+    "Despesas e Utilidades Prediais: Sistema",
+    "Administrativo - Geral: Contador",
+    "Administrativo - Geral: Publicidade",
+    "Administrativo - Geral: Motoboy",
+    "Administrativo - Geral: Combustível",
+    "Impostos: Simples Nacional",
+    "Impostos: ICMS",
+    "Salários, Encargos e Benefícios: Salários",
+    "Aquisição de Bens e Equipamentos: Itens para Cozinha",
+    "Aquisição de Bens e Equipamentos: Maquinário",
+    "Outra (o Muse confirma)"
+  ],
+
+  contaGestor: "Geral"
+};
+
+</script>
+<script>
+// Avatar do Muse (imagem reduzida e embutida para o deploy estático não depender de binários).
+window.MUSE_AVATAR = "data:image/jpeg;base64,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";
+
+</script>
+<script>
+"use strict";
+/* House Notas & Contas a Pagar — porta de entrada do gerente.
+   O Muse é a IA principal do fluxo: ele comenta cada etapa aqui e faz o
+   processamento real (leitura da nota, Drive, Gestor da Takeat) fora desta
+   página, que não guarda nenhum login ou senha. */
+
+const CFG = window.APP_CONFIG || { lojas: [], categorias: [], contaGestor: "Geral", endpointEnvio: "" };
+const $ = (id) => document.getElementById(id);
+const CHAVE_FILA = "house-notas:fila:v1";
+const CHAVE_ENDPOINT = "house-notas:endpoint:v1";
+
+const estado = {
+  loja: null,
+  fotoDataUrl: null,
+  fotoNome: null,
+  exemplo: false,
+  fila: carregarFila()
+};
+
+/* ---------- utilidades ---------- */
+function carregarFila() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_FILA)) || []; }
+  catch { return []; }
+}
+function salvarFila() {
+  try { localStorage.setItem(CHAVE_FILA, JSON.stringify(estado.fila)); }
+  catch { /* foto grande demais: mantém só em memória */ }
+}
+function moeda(v) {
+  const n = typeof v === "number" ? v : parseValor(v);
+  if (n == null || isNaN(n)) return "—";
+  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+function parseValor(txt) {
+  if (txt == null) return null;
+  const limpo = String(txt).replace(/[^\d.,-]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  const n = parseFloat(limpo);
+  return isNaN(n) ? null : n;
+}
+function dataBR(iso) {
+  if (!iso) return "—";
+  const [a, m, d] = iso.split("-");
+  return d && m && a ? `${d}/${m}/${a}` : iso;
+}
+function nomeArquivoDrive(categoria) {
+  // Padrão já usado nas pastas: "Embalagem-Ok", "Matéria prima-Ok", "Bebidas-Ok".
+  const parte = (categoria || "").split(":").pop().trim();
+  const mapa = { "Matéria Prima": "Matéria prima", "Bebida": "Bebidas" };
+  return `${mapa[parte] || parte || "Nota"}-Ok`;
+}
+function destinoDrive(loja, vencimentoISO, categoria) {
+  if (!loja) return "";
+  const meses = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
+  const base = vencimentoISO ? new Date(vencimentoISO + "T12:00:00") : new Date();
+  const mes = meses[base.getMonth()];
+  const dia = base.getDate();
+  const ini = dia - ((dia - 1) % 7);
+  const fim = Math.min(ini + 6, new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate());
+  const semana = `${String(ini).padStart(2, "0")} a ${String(fim).padStart(2, "0")}`;
+  return `Drive: ${loja.pastaDrive} → ${mes} → semana ${semana} → ${nomeArquivoDrive(categoria)}.jpg`;
+}
+function escapar(txt) {
+  return String(txt ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------- Muse comentando ---------- */
+const ETAPAS = ["Recebi a nota", "Li os dados", "Guardei no Drive", "Lancei no Gestor"];
+function museDiz(texto, etapaAtual) {
+  $("museComentario").textContent = texto;
+  $("museEtapas").innerHTML = ETAPAS.map((nome, i) => {
+    const classe = etapaAtual == null ? "" : i < etapaAtual ? "feita" : i === etapaAtual ? "atual" : "";
+    const marca = etapaAtual != null && i < etapaAtual ? "✓" : i + 1;
+    return `<li class="${classe}"><span class="bolinha">${marca}</span>${nome}</li>`;
+  }).join("");
+}
+
+/* ---------- lojas ---------- */
+function montarLojas() {
+  $("lojas").innerHTML = CFG.lojas.map((loja) => `
+    <button type="button" class="loja" role="radio" aria-checked="false" data-loja="${loja.id}">
+      <strong>${escapar(loja.nome)}</strong><span>${escapar(loja.detalhe)}</span>
+    </button>`).join("");
+  $("lojas").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-loja]");
+    if (!btn) return;
+    estado.loja = CFG.lojas.find((l) => l.id === btn.dataset.loja);
+    document.querySelectorAll(".loja").forEach((b) => b.setAttribute("aria-checked", String(b === btn)));
+    museDiz(`Beleza, nota da ${estado.loja.nome}. Agora joga a foto da nota aqui embaixo que eu já leio.`, 0);
+    atualizarDestino();
+  });
+}
+
+/* ---------- foto ---------- */
+function reduzirFoto(arquivo) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(arquivo);
+    img.onload = () => {
+      const max = 1400;
+      const escala = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * escala);
+      canvas.height = Math.round(img.height * escala);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+async function aoEscolherFoto(arquivo) {
+  if (!arquivo) return;
+  estado.exemplo = false;
+  estado.fotoNome = arquivo.name || "nota.jpg";
+  estado.fotoDataUrl = await reduzirFoto(arquivo);
+  $("previewImg").src = estado.fotoDataUrl;
+  $("previewNome").textContent = estado.fotoNome;
+  $("previewBox").hidden = false;
+  museDiz("Recebi a foto! Confere os dados aqui embaixo — o que eu não conseguir ler com certeza fica em branco pra você completar, sem chute.", 1);
+}
+
+/* ---------- exemplo real já lido ---------- */
+function carregarExemplo() {
+  estado.exemplo = true;
+  estado.loja = CFG.lojas.find((l) => l.id === "house-eunapolis") || CFG.lojas[0];
+  document.querySelectorAll(".loja").forEach((b) =>
+    b.setAttribute("aria-checked", String(b.dataset.loja === estado.loja.id)));
+  $("fFornecedor").value = "Atacadão (WMS Supermercados)";
+  $("fValor").value = "85,00";
+  $("fVencimento").value = "2026-12-09";
+  $("fCategoria").value = "Insumos: Embalagem";
+  $("fDescricao").value = "papel acoplado";
+  $("fPago").checked = true;
+  $("previewBox").hidden = true;
+  estado.fotoDataUrl = null;
+  estado.fotoNome = "exemplo-nota-atacadao.jpg";
+  museDiz("Esse é um exemplo real que eu já li: nota do Atacadão de Eunápolis, papel acoplado, R$ 85,00 em 09/12/2026, pago no débito. Classifiquei como Insumos: Embalagem. É só demonstração — não lança de novo.", 1);
+  atualizarDestino();
+}
+
+/* ---------- formulário ---------- */
+function atualizarDestino() {
+  $("destinoDrive").textContent = estado.loja
+    ? destinoDrive(estado.loja, $("fVencimento").value, $("fCategoria").value)
+    : "Escolhe a loja pra eu mostrar onde a foto vai ficar no Drive.";
+}
+function lerFormulario() {
+  return {
+    lojaId: estado.loja ? estado.loja.id : null,
+    lojaNome: estado.loja ? estado.loja.nome : null,
+    fornecedor: $("fFornecedor").value.trim(),
+    valor: parseValor($("fValor").value),
+    vencimento: $("fVencimento").value || null,
+    categoria: $("fCategoria").value,
+    descricao: $("fDescricao").value.trim(),
+    conta: CFG.contaGestor || "Geral",
+    jaPago: $("fPago").checked
+  };
+}
+function validar(dados) {
+  if (!dados.lojaId) return "Escolhe a loja primeiro, pra eu não lançar na loja errada.";
+  if (!estado.fotoDataUrl && !estado.exemplo) return "Falta a foto da nota — sem ela eu não guardo no Drive nem confiro os dados.";
+  if (!dados.fornecedor) return "Falta o fornecedor. Se não der pra ler na foto, escreve o nome da loja onde comprou.";
+  if (dados.valor == null || dados.valor <= 0) return "Falta o valor da nota. Confere o total ali na foto.";
+  if (!dados.vencimento) return "Falta o vencimento. Se já pagou, coloca a data da compra.";
+  return null;
+}
+
+async function enviarNota(ev) {
+  ev.preventDefault();
+  const dados = lerFormulario();
+  const problema = validar(dados);
+  if (problema) { museDiz(problema, 0); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+
+  const nota = {
+    id: "nota-" + Date.now().toString(36),
+    criadaEm: new Date().toISOString(),
+    exemplo: estado.exemplo,
+    foto: estado.fotoDataUrl,
+    fotoNome: estado.fotoNome,
+    destinoDrive: destinoDrive(estado.loja, dados.vencimento, dados.categoria),
+    ...dados,
+    status: "pendente",
+    comentarios: [
+      { quando: new Date().toISOString(), texto: `Recebi a nota da ${dados.lojaNome}: ${dados.fornecedor}, ${moeda(dados.valor)}, vencimento ${dataBR(dados.vencimento)}.` },
+      { quando: new Date().toISOString(), texto: `Vou guardar a foto em ${destinoDrive(estado.loja, dados.vencimento, dados.categoria).replace("Drive: ", "")} e lançar no Gestor como ${dados.categoria}, conta ${dados.conta}${dados.jaPago ? ", já pago" : ""}.` }
+    ]
+  };
+
+  const endpoint = ($("fEndpoint").value || CFG.endpointEnvio || "").trim();
+  if (endpoint && !nota.exemplo) {
+    $("btnEnviar").disabled = true;
+    museDiz("Enviando a nota pro processamento…", 1);
+    try {
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nota)
+      });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      nota.status = "recebida";
+      nota.comentarios.push({ quando: new Date().toISOString(), texto: "Nota entregue pro processamento. Te aviso aqui quando estiver no Drive e lançada no Gestor." });
+      museDiz("Pronto, nota entregue! Acompanho daqui e te mostro cada etapa na fila abaixo.", 1);
+    } catch (erro) {
+      nota.status = "problema";
+      nota.comentarios.push({ quando: new Date().toISOString(), texto: `Não consegui entregar agora (${erro.message}). A nota ficou salva na fila deste aparelho — tenta enviar de novo quando a conexão voltar.` });
+      museDiz("Ops, o envio falhou. Guardei a nota na fila aqui do aparelho pra não perder nada — tenta de novo daqui a pouco.", 0);
+    } finally {
+      $("btnEnviar").disabled = false;
+    }
+  } else {
+    nota.comentarios.push({ quando: new Date().toISOString(), texto: nota.exemplo
+      ? "Exemplo de demonstração: nada foi enviado nem lançado."
+      : "Nota na fila deste aparelho, aguardando o Muse processar (Drive + Gestor). Assim que o canal de envio estiver ligado, ela sai daqui automaticamente." });
+    museDiz(nota.exemplo
+      ? "Exemplo guardado na fila só pra você ver como fica. Pra valer, joga a foto de uma nota de verdade."
+      : "Nota guardada na fila! Ela fica pendente aqui até o Muse processar — guardar no Drive e lançar no Gestor. Te mostro o andamento abaixo.", 1);
+  }
+
+  estado.fila.unshift(nota);
+  salvarFila();
+  montarFila();
+  document.querySelector(".fila")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- fila / acompanhamento ---------- */
+const ROTULO_STATUS = {
+  pendente: "Pendente pro Muse",
+  recebida: "Recebida · processando",
+  lida: "Dados lidos",
+  drive: "Guardada no Drive",
+  lancada: "Lançada no Gestor ✓",
+  problema: "Precisa de atenção"
+};
+function montarFila() {
+  const fila = estado.fila;
+  const contar = (s) => fila.filter((n) => n.status === s).length;
+  $("resumo").innerHTML = [
+    [fila.length, "na fila"],
+    [contar("pendente") + contar("problema"), "pendentes"],
+    [contar("recebida") + contar("lida") + contar("drive"), "processando"],
+    [contar("lancada"), "lançadas"]
+  ].map(([n, rotulo]) => `<div><b>${n}</b><span>${rotulo}</span></div>`).join("");
+
+  $("filaVazia").hidden = fila.length > 0;
+  $("fila").innerHTML = fila.map((nota) => `
+    <article class="nota">
+      <div class="nota-topo">
+        ${nota.foto ? `<img src="${nota.foto}" alt="Foto da nota">` : `<img src="${window.MUSE_AVATAR || ""}" alt="">`}
+        <div>
+          <strong>${escapar(nota.fornecedor || "Nota")}${nota.exemplo ? " · exemplo" : ""}</strong>
+          <span>${escapar(nota.lojaNome || "")} · ${escapar(nota.categoria || "")}<br>
+          Vencimento ${dataBR(nota.vencimento)}${nota.jaPago ? " · já pago" : ""} · conta ${escapar(nota.conta || "Geral")}</span>
+        </div>
+        <div class="nota-valor">${moeda(nota.valor)}</div>
+      </div>
+      <span class="status status--${escapar(nota.status)}">${ROTULO_STATUS[nota.status] || escapar(nota.status)}</span>
+      <ul class="nota-comentarios">
+        ${nota.comentarios.map((c) => `<li><img src="${window.MUSE_AVATAR || ""}" alt=""><span><strong>Muse:</strong> ${escapar(c.texto)}</span></li>`).join("")}
+      </ul>
+      <div class="nota-acoes">
+        <button type="button" class="btn btn--mini" data-remover="${nota.id}">Remover da fila</button>
+      </div>
+    </article>`).join("");
+}
+
+/* ---------- início ---------- */
+function iniciar() {
+  const avatar = window.MUSE_AVATAR || "";
+  ["avatarTopo", "avatarMuse", "avatarRodape"].forEach((id) => { $(id).src = avatar; });
+  montarLojas();
+  $("fCategoria").innerHTML = CFG.categorias.map((c) => `<option>${escapar(c)}</option>`).join("");
+  $("fConta").value = CFG.contaGestor || "Geral";
+  $("fVencimento").value = new Date().toISOString().slice(0, 10);
+
+  const endpointSalvo = localStorage.getItem(CHAVE_ENDPOINT) || CFG.endpointEnvio || "";
+  $("fEndpoint").value = endpointSalvo;
+  const mostrarEndpoint = () => {
+    $("endpointStatus").textContent = $("fEndpoint").value.trim()
+      ? "Envio ligado: ao enviar, a nota (dados + foto) vai pra esse endereço, onde o Muse processa."
+      : "Sem endpoint: a nota fica na fila deste aparelho como pendente pro Muse processar.";
+  };
+  $("fEndpoint").addEventListener("input", () => {
+    localStorage.setItem(CHAVE_ENDPOINT, $("fEndpoint").value.trim());
+    mostrarEndpoint();
+  });
+  mostrarEndpoint();
+
+  $("fotoInput").addEventListener("change", (ev) => aoEscolherFoto(ev.target.files[0]));
+  $("trocarFoto").addEventListener("click", () => $("fotoInput").click());
+  $("btnExemplo").addEventListener("click", carregarExemplo);
+  $("formNota").addEventListener("submit", enviarNota);
+  ["fVencimento", "fCategoria"].forEach((id) => $(id).addEventListener("change", atualizarDestino));
+  $("fila").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-remover]");
+    if (!btn) return;
+    estado.fila = estado.fila.filter((n) => n.id !== btn.dataset.remover);
+    salvarFila();
+    montarFila();
+    museDiz("Tirei essa nota da fila daqui. Se ela já tinha sido processada, o lançamento no Gestor continua valendo.", null);
+  });
+
+  museDiz("Oi! Sou o Muse. Escolhe a loja, joga a foto da nota aqui que eu leio os dados, guardo a foto na pasta certa do Drive e lanço a conta a pagar no Gestor. Vou comentando cada etapa pra você acompanhar.", null);
+  atualizarDestino();
+  montarFila();
+}
+document.addEventListener("DOMContentLoaded", iniciar);
+
+</script>
+</body>
+</html>
