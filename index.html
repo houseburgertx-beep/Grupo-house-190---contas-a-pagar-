@@ -2441,6 +2441,7 @@ window.MUSE_AVATAR = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF
 const CFG = window.APP_CONFIG || { lojas: [], categorias: [], contaGestor: "Geral", endpointEnvio: "" };
 const $ = (id) => document.getElementById(id);
 const CHAVE_FILA = "house-notas:fila:v1";
+const CHAVE_REMOVIDAS = "house-notas:removidas:v1";
 const CHAVE_ENDPOINT = "house-notas:endpoint:v1";
 const CHAVE_PIN = "house-notas:pin:v1";
 const NOME_BANCO = "house-notas:arquivos:v1";
@@ -3644,7 +3645,7 @@ function montarFila() {
   }
 
   const btnStatus = $("btnAtualizarStatus");
-  if (btnStatus) btnStatus.hidden = !(qtdProcessando > 0 && obterEndpoint());
+  if (btnStatus) btnStatus.hidden = false;
 
   const visiveis = fila.filter(notaPassaFiltro);
   $("filaVazia").hidden = visiveis.length > 0;
@@ -3697,6 +3698,7 @@ function montarFila() {
 }
 
 async function consultarStatusFila(silencioso) {
+  await sincronizarFilaFirebase();
   const endpoint = obterEndpoint();
   const alvos = estado.fila.filter((n) => !n.exemplo && n.status !== "lancada" && n.status !== "duplicada");
   if (!endpoint) {
@@ -3795,7 +3797,112 @@ async function testarConexaoReceptor() {
   }
 }
 
-/* ---------- Firebase: status em tempo real ---------- */
+/* ---------- Firebase: fila compartilhada entre aparelhos ---------- */
+// A coleção "notas" é a fila compartilhada: nota lançada em outro aparelho
+// aparece aqui ao abrir, ao tocar Atualizar e em tempo real (onSnapshot).
+function chaveNotaCompartilhada(id) {
+  return String(id || "").replace(/^nota-/, "");
+}
+function idsRemovidosLocal() {
+  try { return new Set(JSON.parse(localStorage.getItem(CHAVE_REMOVIDAS)) || []); }
+  catch { return new Set(); }
+}
+function registrarRemovidaLocal(id) {
+  try {
+    const ids = idsRemovidosLocal();
+    ids.add(chaveNotaCompartilhada(id));
+    localStorage.setItem(CHAVE_REMOVIDAS, JSON.stringify([...ids].slice(-300)));
+  } catch { /* ignora */ }
+}
+function dataFirestoreISO(v) {
+  if (!v) return null;
+  if (typeof v === "string") return v;
+  if (typeof v.toDate === "function") return v.toDate().toISOString();
+  if (typeof v.toMillis === "function") return new Date(v.toMillis()).toISOString();
+  if (typeof v.seconds === "number") return new Date(v.seconds * 1000).toISOString();
+  return null;
+}
+window.__mesclarNotasFirestore = function (notasRemotas) {
+  if (!Array.isArray(notasRemotas)) return;
+  const removidas = idsRemovidosLocal();
+  const porChave = new Map();
+  for (const nota of estado.fila) porChave.set(chaveNotaCompartilhada(nota.id), nota);
+
+  for (const remota of notasRemotas) {
+    if (!remota || !remota.id) continue;
+    const chave = chaveNotaCompartilhada(remota.id);
+    if (!chave || removidas.has(chave)) continue;
+    if (/^teste-/i.test(String(remota.id)) || /^teste$/i.test(String(remota.fornecedor || "").trim())) continue;
+    if (remota.status && !ROTULO_STATUS[remota.status]) continue;
+
+    const criadaEm = dataFirestoreISO(remota.criadaEm);
+    const existente = porChave.get(chave);
+    if (!existente) {
+      const nova = {
+        id: String(remota.id),
+        criadaEm: criadaEm || new Date().toISOString(),
+        exemplo: false,
+        miniatura: null,
+        ext: "jpg",
+        ehDocumento: false,
+        fotoNome: null,
+        destinoDrive: "",
+        temArquivoOffline: false,
+        lojaId: remota.lojaId || null,
+        lojaNome: remota.lojaNome || "",
+        fornecedor: remota.fornecedor || "",
+        valor: remota.valor != null && !isNaN(Number(remota.valor)) ? Number(remota.valor) : null,
+        vencimento: remota.vencimento || null,
+        categoria: remota.categoria || "",
+        descricao: remota.descricao || "",
+        conta: remota.conta || CFG.contaGestor || "Geral",
+        jaPago: Boolean(remota.jaPago),
+        status: remota.status || "recebida",
+        comentarios: [{ quando: criadaEm || new Date().toISOString(), texto: "Nota sincronizada entre aparelhos." }]
+      };
+      if (remota.comentario) nova.comentarios.push({ quando: new Date().toISOString(), texto: String(remota.comentario) });
+      estado.fila.push(nova);
+      porChave.set(chave, nova);
+      continue;
+    }
+
+    // Firestore prevalece em status/dados; foto/miniatura e arquivo offline
+    // deste aparelho são preservados (não existem no banco).
+    if (remota.lojaId) existente.lojaId = String(remota.lojaId);
+    if (remota.lojaNome) existente.lojaNome = String(remota.lojaNome);
+    if (remota.fornecedor) existente.fornecedor = String(remota.fornecedor);
+    if (remota.valor != null && !isNaN(Number(remota.valor)) && Number(remota.valor) > 0) existente.valor = Number(remota.valor);
+    if (remota.vencimento) existente.vencimento = String(remota.vencimento);
+    if (remota.categoria) existente.categoria = String(remota.categoria);
+    if (remota.descricao) existente.descricao = String(remota.descricao);
+    if (typeof remota.jaPago === "boolean") existente.jaPago = remota.jaPago;
+    if (criadaEm) existente.criadaEm = criadaEm;
+    if (remota.status && ROTULO_STATUS[remota.status]) {
+      // Não esconder nota ainda não entregue deste aparelho: pendente/problema
+      // local só é substituído por um status final do banco.
+      const localNaoEntregue = existente.status === "pendente" || existente.status === "problema";
+      const remotoFinal = ["lancada", "duplicada", "erro_gestor", "precisa_conferencia"].includes(remota.status);
+      if (!localNaoEntregue || remotoFinal) existente.status = remota.status;
+    }
+    if (!Array.isArray(existente.comentarios)) existente.comentarios = [];
+    if (remota.comentario && !existente.comentarios.some((c) => c.texto === remota.comentario)) {
+      existente.comentarios.push({ quando: new Date().toISOString(), texto: String(remota.comentario) });
+    }
+  }
+
+  estado.fila.sort((a, b) => String(b.criadaEm || "").localeCompare(String(a.criadaEm || "")));
+  salvarFila();
+  montarFila();
+};
+async function sincronizarFilaFirebase() {
+  if (!window.__firebaseNotas || typeof window.__firebaseNotas.sincronizar !== "function") return false;
+  try {
+    await window.__firebaseNotas.sincronizar(window.__mesclarNotasFirestore);
+    return true;
+  } catch {
+    return false; // regras/rede: fila local + listener individual continuam
+  }
+}
 window.__aplicarStatusFirebase = function (id, dados) {
   if (!dados || typeof dados !== "object") return;
   const nota = estado.fila.find((n) => n.id === id);
@@ -3926,6 +4033,7 @@ async function iniciar() {
     if (!btnRemover) return;
     const idRemover = btnRemover.dataset.remover;
     estado.fila = estado.fila.filter((n) => n.id !== idRemover);
+    registrarRemovidaLocal(idRemover);
     removerArquivoLocal(idRemover);
     salvarFila();
     montarFila();
@@ -3940,10 +4048,14 @@ async function iniciar() {
     if (!window.__firebaseNotas) return;
     estado.fila.filter((n) => !n.exemplo && n.status !== "lancada" && n.status !== "duplicada")
       .forEach((n) => window.__firebaseNotas.ouvir(n.id, window.__aplicarStatusFirebase));
+    if (typeof window.__firebaseNotas.ouvirColecao === "function") {
+      window.__firebaseNotas.ouvirColecao(window.__mesclarNotasFirestore);
+    }
   };
   ouvirFirebase();
-  setTimeout(ouvirFirebase, 3000);
-  setTimeout(ouvirFirebase, 10000);
+  sincronizarFilaFirebase();
+  setTimeout(() => { ouvirFirebase(); sincronizarFilaFirebase(); }, 3000);
+  setTimeout(() => { ouvirFirebase(); sincronizarFilaFirebase(); }, 10000);
   consultarStatusFila(true);
   setInterval(() => consultarStatusFila(true), 30000);
 }
@@ -3985,7 +4097,8 @@ document.addEventListener("DOMContentLoaded", iniciar);
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, doc, setDoc, onSnapshot, serverTimestamp
+  getFirestore, doc, setDoc, onSnapshot, serverTimestamp,
+  collection, query, orderBy, limit, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const cfg = (window.APP_CONFIG || {}).firebase;
@@ -3993,6 +4106,26 @@ const cfg = (window.APP_CONFIG || {}).firebase;
 if (cfg && cfg.apiKey && cfg.projectId) {
   const db = getFirestore(initializeApp(cfg));
   const ouvintes = new Map();
+  let ouvindoColecao = false;
+
+  const consultaNotas = () => query(
+    collection(db, "notas"),
+    orderBy("criadaEm", "desc"),
+    limit(100)
+  );
+  const converterNota = (snap) => {
+    const dados = snap.data() || {};
+    const converterData = (v) => {
+      if (v && typeof v.toDate === "function") return v.toDate().toISOString();
+      return v || null;
+    };
+    return {
+      ...dados,
+      id: snap.id,
+      criadaEm: converterData(dados.criadaEm),
+      atualizadoEm: converterData(dados.atualizadoEm)
+    };
+  };
 
   window.__firebaseNotas = {
     // Cria o registro da nota. Não bloqueia o envio: se falhar, o receptor
@@ -4026,6 +4159,24 @@ if (cfg && cfg.apiKey && cfg.projectId) {
         () => { /* sem permissão/rede: fila local continua valendo */ }
       );
       ouvintes.set(id, parar);
+    },
+
+    // Busca a fila compartilhada inteira (abrir app / tocar Atualizar).
+    async sincronizar(aplicarLista) {
+      if (typeof aplicarLista !== "function") return;
+      const snap = await getDocs(consultaNotas());
+      aplicarLista(snap.docs.map(converterNota));
+    },
+
+    // Tempo real da coleção: nota de outro aparelho aparece sem recarregar.
+    ouvirColecao(aplicarLista) {
+      if (ouvindoColecao || typeof aplicarLista !== "function") return;
+      ouvindoColecao = true;
+      onSnapshot(
+        consultaNotas(),
+        (snap) => aplicarLista(snap.docs.map(converterNota)),
+        () => { ouvindoColecao = false; }
+      );
     }
   };
 }
