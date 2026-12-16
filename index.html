@@ -188,7 +188,7 @@ footer{
   <!-- 3. Dados -->
   <section class="cartao">
     <h2><span class="passo">3</span> Dados da nota</h2>
-    <p class="ajuda">O Muse preenche o que lê da foto. Confere e corrige se precisar — nada é lançado com dado inventado.</p>
+    <p class="ajuda">Não precisa preencher nada: escolhe a loja, joga a foto e envia. O Muse lê a nota e lança direto. Se quiser, confere e completa os dados abaixo.</p>
     <form id="formNota" novalidate>
       <label>Fornecedor
         <input id="fFornecedor" type="text" placeholder="Ex.: Atacadão" autocomplete="off">
@@ -217,7 +217,7 @@ footer{
         </label>
       </div>
       <p class="ajuda" id="destinoDrive"></p>
-      <button type="submit" class="btn btn--principal" id="btnEnviar">Enviar pro Muse lançar</button>
+      <button type="submit" class="btn btn--principal" id="btnEnviar">Enviar e lançar direto</button>
       <p class="ajuda centro">Forma de pagamento não precisa. Conta sempre <strong>Geral</strong>.</p>
     </form>
   </section>
@@ -261,7 +261,7 @@ window.APP_CONFIG = {
   // Endpoint opcional que recebe a nota (JSON com os dados + foto em base64).
   // Deixe vazio para a nota ficar na fila local como "pendente pro Muse".
   // Também pode ser definido na própria tela, no cartão "Integração".
-  endpointEnvio: "",
+  endpointEnvio: "https://script.google.com/macros/s/AKfycbysEnOPPEf-QWCZlc8CQeOqY6kHS8NNoOd329Sk2WYluaalV2KW-Zyydaqnt7dQnWqo/exec",
 
   lojas: [
     { id: "house-teixeira", nome: "House Teixeira", detalhe: "House 190 Hamburgueria", pastaDrive: "HOUSE TEIXEIRA" },
@@ -473,9 +473,6 @@ function lerFormulario() {
 function validar(dados) {
   if (!dados.lojaId) return "Escolhe a loja primeiro, pra eu não lançar na loja errada.";
   if (!estado.fotoDataUrl && !estado.exemplo) return "Falta a foto da nota — sem ela eu não guardo no Drive nem confiro os dados.";
-  if (!dados.fornecedor) return "Falta o fornecedor. Se não der pra ler na foto, escreve o nome da loja onde comprou.";
-  if (dados.valor == null || dados.valor <= 0) return "Falta o valor da nota. Confere o total ali na foto.";
-  if (!dados.vencimento) return "Falta o vencimento. Se já pagou, coloca a data da compra.";
   return null;
 }
 
