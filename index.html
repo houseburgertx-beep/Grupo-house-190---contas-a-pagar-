@@ -2952,17 +2952,28 @@ async function lerNotaRapido(seqAtual) {
     $("badgeDados").className = "badge-dados";
   }
   museDiz("Escaneando a nota… estou extraindo fornecedor, valor, vencimento e categoria.", 1, "ativo", "Escaneando");
-  const timer = setTimeout(() => ctrl.abort(), 28000);
+  const timer = setTimeout(() => ctrl.abort(), 60000);
   try {
     const payload = { acao: "ler", foto: estado.fotoOcr || estado.fotoDataUrl, fotoNome: estado.fotoNome };
     const chave = obterChave();
     if (chave) payload.chave = chave;
-    const resp = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload),
-      signal: ctrl.signal
-    });
+    // O receptor (Apps Script) falha de forma intermitente: tenta até 3x.
+    let resp = null, ultimoErro = null;
+    for (let tentativa = 0; tentativa < 3 && !resp; tentativa++) {
+      try {
+        resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+      } catch (e) {
+        ultimoErro = e;
+        if (ctrl.signal.aborted) throw e;
+        await new Promise((r) => setTimeout(r, 800));
+      }
+    }
+    if (!resp) throw ultimoErro || new Error("sem resposta do receptor");
     if (seqAtual !== estado.leituraSeq) return;
     if (!resp.ok) throw new Error("HTTP " + resp.status);
     const r = await resp.json();
