@@ -266,7 +266,7 @@ footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;dis
   <section class="cartao cartao--discreto">
     <h2>Integração</h2>
     <p class="ajuda">Este app é a porta de entrada. A leitura da nota, a guarda no Drive e o lançamento no Gestor são feitos pelo Muse — nenhum login ou senha fica guardado nesta página.</p>
-    <p class="ajuda"><strong>Enviar a nota agora:</strong> joga a foto na pasta da sua loja que o Muse pega em até 10 minutos, lê, guarda na pasta certa e prepara a conta.</p>
+    <p class="ajuda"><strong>Enviar a nota agora:</strong> joga a foto na pasta da sua loja que o Muse pega em até 2 minutos, lê, guarda na pasta certa e prepara a conta.</p>
     <p class="ajuda">
       <a href="https://drive.google.com/drive/folders/1pUpGkGYc2hk-8US06MPT5CToTib7-zAA" target="_blank" rel="noopener">House Teixeira</a> ·
       <a href="https://drive.google.com/drive/folders/1MjK_cY5WVGP0llqG8HdcKVlO0noRKRZ-" target="_blank" rel="noopener">House Eunápolis</a> ·
@@ -453,14 +453,59 @@ function reduzirFoto(arquivo) {
     img.src = url;
   });
 }
+// Trecho para o app (arquivo único): chamar em aoEscolherFoto após o preview,
+// sem travar o botão Enviar. PDF entra direto (sem passar por Image/canvas).
+async function lerNotaRapido() {
+  const endpoint = ($("fEndpoint").value || CFG.endpointEnvio || "").trim();
+  if (!endpoint || !estado.fotoDataUrl) return;
+  const inicio = Date.now();
+  museDiz("Lendo a nota… pode enviar direto se quiser, eu preencho aqui em segundos.", 1);
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ acao: "ler", foto: estado.fotoDataUrl }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    const r = await resp.json();
+    if (!r.ok || !r.dados) throw new Error(r.erro || "sem dados");
+    const d = r.dados;
+    if (d.fornecedor) $("fFornecedor").value = d.fornecedor;
+    if (d.valor) $("fValor").value = d.valor.toFixed(2).replace(".", ",");
+    if (d.vencimento) $("fVencimento").value = d.vencimento;
+    if (d.categoria) $("fCategoria").value = d.categoria;
+    if (d.descricao) $("fDescricao").value = d.descricao;
+    $("fPago").checked = !!d.jaPago;
+    document.querySelector("details")?.setAttribute("open", "");
+    atualizarDestino();
+    const seg = Math.max(1, Math.round((Date.now() - inicio) / 1000));
+    museDiz(`Li em ${seg}s: ${d.fornecedor || "fornecedor a confirmar"}${d.valor ? ", R$ " + d.valor.toFixed(2).replace(".", ",") : ""}. Confere e toca em Enviar.`, 2);
+  } catch (e) {
+    museDiz("Não consegui ler aqui na tela — sem problema: toca em Enviar que eu leio tudo no processamento.", 1);
+  }
+}
+
+
 async function aoEscolherFoto(arquivo) {
   if (!arquivo) return;
   estado.exemplo = false;
   estado.fotoNome = arquivo.name || "nota.jpg";
-  estado.fotoDataUrl = await reduzirFoto(arquivo);
-  $("previewImg").src = estado.fotoDataUrl;
-  $("previewNome").textContent = estado.fotoNome;
-  $("previewBox").hidden = false;
+  if (arquivo.type === "application/pdf") {
+    estado.fotoDataUrl = await new Promise((res, rej) => {
+      const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej;
+      fr.readAsDataURL(arquivo);
+    });
+    $("previewBox").hidden = true;
+  } else {
+    estado.fotoDataUrl = await reduzirFoto(arquivo);
+    $("previewImg").src = estado.fotoDataUrl;
+    $("previewNome").textContent = estado.fotoNome;
+    $("previewBox").hidden = false;
+  }
+  lerNotaRapido();
   museDiz("Foto recebida. Toca em Enviar que eu leio todos os dados e lanço direto — não precisa preencher nada.", 1);
 }
 
@@ -680,40 +725,6 @@ document.addEventListener("DOMContentLoaded", iniciar);
 </script>
 
 
-<script>
-(function(){
-  function num(txt){return parseFloat(txt.replace(/\./g,'').replace(',','.'));}
-  function lerDados(texto){
-    var t=texto.replace(/\r/g,''), linhas=t.split('\n').map(function(l){return l.trim()}).filter(Boolean);
-    var dados={};
-    // valor total: procura padrões fortes, senão maior valor monetário
-    var padroes=[/VALOR TOTAL[^\d]*([\d.]+,\d{2})/i,/TOTAL A PAGAR[^\d]*([\d.]+,\d{2})/i,
-      /VALOR DO DOCUMENTO[^\d]*([\d.]+,\d{2})/i,/TOTAL[^\d\n]*R?\$?\s*([\d.]+,\d{2})/i];
-    for(var i=0;i<padroes.length&&!dados.valor;i++){var m=t.match(padroes[i]);if(m)dados.valor=num(m[1]);}
-    if(!dados.valor){var vals=(t.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g)||[]).map(num)
-      .filter(function(v){return v>0&&v<100000});if(vals.length)dados.valor=Math.max.apply(null,vals);}
-    // vencimento / data
-    var mv=t.match(/VENCIMENTO[^\d]*(\d{2})\/(\d{2})\/(\d{4})/i);
-    var md=mv||t.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-    if(md)dados.data=md[3]+'-'+md[2]+'-'+md[1];
-    // fornecedor: linha perto do CNPJ ou primeira linha com letras
-    var idxCnpj=linhas.findIndex(function(l){return /CNPJ/i.test(l)});
-    if(idxCnpj>=0){var resto=linhas[idxCnpj].replace(/.*CNPJ[:\s]*[\d.\/-]+/i,'').trim();
-      dados.fornecedor=resto||linhas[idxCnpj+1]||'';}
-    if(!dados.fornecedor)dados.fornecedor=(linhas.find(function(l){return /[A-Za-z]{4,}/.test(l)})||'').slice(0,60);
-    // itens: linhas com descrição + valor
-    dados.itens=linhas.filter(function(l){return /[A-Za-z]{3,}/.test(l)&&/\d+,\d{2}/.test(l)
-      &&!/total|troco|pagamento|tributo/i.test(l)}).slice(0,4)
-      .map(function(l){return l.replace(/\s+/g,' ').slice(0,70)});
-    dados.pago=/dinheiro|d[ée]bito|cr[ée]dito|pix|valor pago/i.test(t)&&!/vencimento/i.test(t.split(/valor total/i)[0]||'');
-    return dados;
-  }
-  window.__lerNotaOCR=function(dataUrl){
-    if(!window.Tesseract)return Promise.resolve(null);
-    return Tesseract.recognize(dataUrl,'por').then(function(r){return lerDados(r.data.text||'');})
-      .catch(function(){return null;});
-  };
-})();
-</script>
+
 </body>
 </html>
