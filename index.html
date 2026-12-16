@@ -61,8 +61,8 @@ main{position:relative;max-width:720px;margin:0 auto;padding:8px 16px 110px;disp
 .lojas{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
 .loja{position:relative;border:2px solid var(--line);background:#fff;border-radius:18px;padding:18px 8px 15px;
   text-align:center;cursor:pointer;font:inherit;color:var(--ink);transition:.22s cubic-bezier(.2,.8,.25,1)}
-.loja::before{content:"🏠";display:block;font-size:1.55rem;margin-bottom:7px}
-.loja:nth-child(2)::before{content:"🍔"}.loja:nth-child(3)::before{content:"🎡"}
+.loja::before{content:"HT";display:grid;place-items:center;width:44px;height:44px;margin:0 auto 9px;border-radius:13px;background:linear-gradient(145deg,#2a1a0e,#4a2c14);color:#ffb347;font-weight:850;font-size:.92rem;letter-spacing:.04em}
+.loja:nth-child(2)::before{content:"HE"}.loja:nth-child(3)::before{content:"FP"}.loja[aria-checked="true"]::before{background:rgba(255,255,255,.22);color:#fff}
 .loja strong{display:block;font-size:.96rem;line-height:1.22;letter-spacing:-.01em}
 .loja span{display:block;margin-top:4px;font-size:.73rem;color:var(--muted);line-height:1.3}
 .loja:active{transform:scale(.97)}
@@ -145,7 +145,7 @@ footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;dis
 @keyframes gira{to{transform:rotate(360deg)}}
 .muse-box>*{position:relative;z-index:1}
 .upload-icone{animation:pulsa 1.8s ease-in-out infinite;display:inline-block}
-@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.14) rotate(-4deg)}}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .upload{position:relative;overflow:hidden}
 .upload::before{content:"";position:absolute;inset:0;
   background:linear-gradient(115deg,transparent 30%,rgba(255,179,71,.35) 50%,transparent 70%);
@@ -178,7 +178,7 @@ footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;dis
     <h1>Notas &amp; Contas a Pagar</h1>
     <p>House 190 · escolhe a loja, joga a foto, eu lanço</p>
   </div>
-  <span class="selo-ia">IA principal</span>
+  
 </header>
 
 <main>
@@ -203,7 +203,7 @@ footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;dis
     <h2><span class="passo">2</span> Foto da nota</h2>
     <label class="upload" id="uploadBox">
       <input type="file" id="fotoInput" accept="image/*" capture="environment" hidden>
-      <span class="upload-icone" aria-hidden="true">📸</span>
+      <span class="upload-icone" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#e03e1a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
       <span class="upload-titulo">Tirar foto ou escolher da galeria</span>
       <span class="upload-sub">Nota, cupom ou boleto — enquadra o valor e o vencimento</span>
     </label>
@@ -268,9 +268,9 @@ footer{position:relative;max-width:720px;margin:0 auto;padding:2px 20px 38px;dis
     <p class="ajuda">Este app é a porta de entrada. A leitura da nota, a guarda no Drive e o lançamento no Gestor são feitos pelo Muse — nenhum login ou senha fica guardado nesta página.</p>
     <p class="ajuda"><strong>Enviar a nota agora:</strong> joga a foto na pasta da sua loja que o Muse pega em até 10 minutos, lê, guarda na pasta certa e prepara a conta.</p>
     <p class="ajuda">
-      <a href="https://drive.google.com/drive/folders/1pUpGkGYc2hk-8US06MPT5CToTib7-zAA" target="_blank" rel="noopener">📁 House Teixeira</a> ·
-      <a href="https://drive.google.com/drive/folders/1MjK_cY5WVGP0llqG8HdcKVlO0noRKRZ-" target="_blank" rel="noopener">📁 House Eunápolis</a> ·
-      <a href="https://drive.google.com/drive/folders/1riRq5c9nLNb2WF1nTrzCSJE_aPMxHOIL" target="_blank" rel="noopener">📁 House Food Park</a>
+      <a href="https://drive.google.com/drive/folders/1pUpGkGYc2hk-8US06MPT5CToTib7-zAA" target="_blank" rel="noopener">House Teixeira</a> ·
+      <a href="https://drive.google.com/drive/folders/1MjK_cY5WVGP0llqG8HdcKVlO0noRKRZ-" target="_blank" rel="noopener">House Eunápolis</a> ·
+      <a href="https://drive.google.com/drive/folders/1riRq5c9nLNb2WF1nTrzCSJE_aPMxHOIL" target="_blank" rel="noopener">House Food Park</a>
     </p>
     <label>Endpoint de envio (opcional)
       <input id="fEndpoint" type="url" placeholder="https://…/notas" autocomplete="off">
@@ -671,8 +671,7 @@ document.addEventListener("DOMContentLoaded", iniciar);
     document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('mostra')});
     setTimeout(function(){d.classList.remove('mostra');setTimeout(function(){d.remove()},400)},3400);}
   if(fila){var antes=fila.children.length;
-    new MutationObserver(function(){if(fila.children.length>antes){confete();
-      toast('🎉 Nota enviada! O Muse já tá cuidando dela.');}antes=fila.children.length;})
+    new MutationObserver(function(){if(fila.children.length>antes){toast('Nota enviada. O Muse já está cuidando dela.');}antes=fila.children.length;})
       .observe(fila,{childList:true});}
   // vibração leve ao escolher loja / enviar
   document.addEventListener('click',function(e){
