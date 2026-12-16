@@ -2417,6 +2417,7 @@ const estado = {
   buscaFila: "",
   loja: null,
   fotoDataUrl: null,
+  fotoOcr: null,
   fotoMiniatura: null,
   fotoNome: null,
   fotoExt: "jpg",
@@ -2734,15 +2735,32 @@ function lerComoDataUrl(arquivo) {
     fr.readAsDataURL(arquivo);
   });
 }
-function renderizarCanvasJpeg(img, maxPx, qualidade) {
+function renderizarCanvasJpeg(img, maxPx, qualidade, melhorarParaOcr = false) {
   const escala = Math.min(1, maxPx / Math.max(img.width || 1, img.height || 1));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(img.width * escala));
   canvas.height = Math.max(1, Math.round(img.height * escala));
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { willReadFrequently: melhorarParaOcr });
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  if (melhorarParaOcr) {
+    try {
+      // Escala de cinza + reforço de contraste via pixels (funciona em 100% dos iPhones/Safari)
+      // para deixar tinta térmica fraca (ex.: Valor Total) bem legível no Google Drive OCR.
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      const fator = 1.42;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        let v = (lum - 128) * fator + 134;
+        if (v < 0) v = 0;
+        else if (v > 255) v = 255;
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    } catch { /* fallback sem filtro se canvas bloqueado */ }
+  }
   return canvas.toDataURL("image/jpeg", qualidade);
 }
 function reduzirFoto(arquivo) {
@@ -2751,10 +2769,11 @@ function reduzirFoto(arquivo) {
     const url = URL.createObjectURL(arquivo);
     img.onload = () => {
       try {
-        const foto = renderizarCanvasJpeg(img, 1400, 0.82);
-        const miniatura = renderizarCanvasJpeg(img, 160, 0.65);
+        const foto = renderizarCanvasJpeg(img, 1800, 0.88, false);
+        const fotoOcr = renderizarCanvasJpeg(img, 2000, 0.90, true);
+        const miniatura = renderizarCanvasJpeg(img, 160, 0.65, false);
         URL.revokeObjectURL(url);
-        resolve({ foto, miniatura });
+        resolve({ foto, fotoOcr, miniatura });
       } catch (err) {
         URL.revokeObjectURL(url);
         reject(err);
@@ -2801,6 +2820,7 @@ function limparCamposOpcionais() {
 }
 function limparArquivoSelecionado() {
   estado.fotoDataUrl = null;
+  estado.fotoOcr = null;
   estado.fotoMiniatura = null;
   estado.fotoNome = null;
   estado.fotoExt = "jpg";
@@ -2906,7 +2926,7 @@ async function lerNotaRapido(seqAtual) {
   museDiz("Escaneando a nota… estou extraindo fornecedor, valor, vencimento e categoria.", 1, "ativo", "Escaneando");
   const timer = setTimeout(() => ctrl.abort(), 28000);
   try {
-    const payload = { acao: "ler", foto: estado.fotoDataUrl, fotoNome: estado.fotoNome };
+    const payload = { acao: "ler", foto: estado.fotoOcr || estado.fotoDataUrl, fotoNome: estado.fotoNome };
     const chave = obterChave();
     if (chave) payload.chave = chave;
     const resp = await fetch(endpoint, {
@@ -3002,20 +3022,23 @@ async function aoEscolherFoto(arquivo) {
   try {
     if (extOriginal === "pdf") {
       estado.fotoDataUrl = await lerComoDataUrl(arquivo);
+      estado.fotoOcr = estado.fotoDataUrl;
       estado.fotoMiniatura = null;
       estado.fotoExt = "pdf";
       estado.ehDocumento = true;
       mostrarPreview("Documento PDF pronto para envio");
     } else {
       try {
-        const { foto, miniatura } = await reduzirFoto(arquivo);
+        const { foto, fotoOcr, miniatura } = await reduzirFoto(arquivo);
         estado.fotoDataUrl = foto;
+        estado.fotoOcr = fotoOcr;
         estado.fotoMiniatura = miniatura;
         estado.fotoExt = "jpg";
         estado.ehDocumento = false;
         mostrarPreview();
       } catch {
         estado.fotoDataUrl = await lerComoDataUrl(arquivo);
+        estado.fotoOcr = estado.fotoDataUrl;
         estado.fotoMiniatura = null;
         estado.fotoExt = extOriginal;
         estado.ehDocumento = true;
