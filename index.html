@@ -799,6 +799,12 @@ button {
   background: #f8fafc;
 }
 
+.preview-media {
+  position: relative;
+  overflow: hidden;
+  background: #0f172a;
+}
+
 .preview img {
   width: 100%;
   max-height: 280px;
@@ -807,23 +813,40 @@ button {
   background: #0f172a;
 }
 
-/* Linha óptica de leitura SOMENTE enquanto o OCR rápido está rodando */
-.preview.lendo-ocr::after {
-  content: "";
+/* Linha óptica acelerada na GPU (transform: translate3d) — suave a 60fps no Safari iOS */
+.scan-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.preview.lendo-ocr .scan-overlay {
+  display: block;
+}
+
+.scan-track {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: scanGpu 1.55s ease-in-out infinite alternate;
+}
+
+.scan-beam {
   position: absolute;
   left: 0;
   right: 0;
-  height: 2px;
-  top: 8%;
-  background: linear-gradient(90deg, transparent, var(--takeat-red), transparent);
-  box-shadow: 0 0 10px var(--takeat-red);
-  animation: scan 1.9s ease-in-out infinite;
-  pointer-events: none;
+  top: 0;
+  height: 34px;
+  background: linear-gradient(180deg, rgba(200, 19, 27, 0) 0%, rgba(200, 19, 27, 0.22) 82%, rgba(255, 59, 71, 0.95) 100%);
+  border-bottom: 2px solid #ff4550;
+  box-shadow: 0 2px 12px rgba(200, 19, 27, 0.55);
 }
 
-@keyframes scan {
-  0%, 100% { top: 6%; }
-  50% { top: 84%; }
+@keyframes scanGpu {
+  0% { transform: translate3d(0, 0%, 0); }
+  100% { transform: translate3d(0, 86%, 0); }
 }
 
 .preview-doc {
@@ -2105,7 +2128,12 @@ form {
         </label>
 
         <figure id="previewBox" class="preview" hidden>
-          <img id="previewImg" alt="Foto da nota enviada">
+          <div id="previewMedia" class="preview-media">
+            <img id="previewImg" alt="Foto da nota enviada">
+            <div class="scan-overlay" aria-hidden="true">
+              <div class="scan-track"><div class="scan-beam"></div></div>
+            </div>
+          </div>
           <div id="previewDoc" class="preview-doc" hidden>
             <div class="preview-doc-ico" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
@@ -2769,8 +2797,8 @@ function reduzirFoto(arquivo) {
     const url = URL.createObjectURL(arquivo);
     img.onload = () => {
       try {
-        const foto = renderizarCanvasJpeg(img, 1800, 0.88, false);
-        const fotoOcr = renderizarCanvasJpeg(img, 2000, 0.90, true);
+        const foto = renderizarCanvasJpeg(img, 1600, 0.88, false);
+        const fotoOcr = renderizarCanvasJpeg(img, 1600, 0.90, true);
         const miniatura = renderizarCanvasJpeg(img, 160, 0.65, false);
         URL.revokeObjectURL(url);
         resolve({ foto, fotoOcr, miniatura });
@@ -2828,7 +2856,7 @@ function limparArquivoSelecionado() {
   estado.exemplo = false;
   $("fotoInput").value = "";
   $("previewImg").removeAttribute("src");
-  $("previewImg").hidden = false;
+  $("previewMedia").hidden = false;
   $("previewDoc").hidden = true;
   $("previewBox").classList.remove("lendo-ocr");
   $("previewBox").hidden = true;
@@ -2836,13 +2864,13 @@ function limparArquivoSelecionado() {
 function mostrarPreview(rotuloDoc) {
   $("previewNome").textContent = estado.fotoNome || "";
   if (estado.ehDocumento) {
-    $("previewImg").hidden = true;
+    $("previewMedia").hidden = true;
     $("previewDocTipo").textContent = rotuloDoc || "Documento pronto para envio";
     $("previewDoc").hidden = false;
   } else {
     $("previewDoc").hidden = true;
     $("previewImg").src = estado.fotoDataUrl;
-    $("previewImg").hidden = false;
+    $("previewMedia").hidden = false;
   }
   $("previewBox").hidden = false;
 }
@@ -3052,6 +3080,8 @@ async function aoEscolherFoto(arquivo) {
   }
 
   atualizarDestino();
+  // Deixa o navegador pintar o preview + scanner suave na GPU antes de disparar o fetch
+  await new Promise((r) => requestAnimationFrame(r));
   const seqAtual = estado.leituraSeq;
   lerNotaRapido(seqAtual);
 }
