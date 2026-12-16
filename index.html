@@ -2945,6 +2945,219 @@ function resolverCategoria(catTexto) {
   return optNova.value;
 }
 
+// Parser compartilhado (Apps Script + teste em Node) — v3 2026-12-16
+// Diagnóstico com OCR REAL do Drive (ocr-real/*.txt): o OCR separa colunas —
+// descrição do item numa linha, valores puros em linhas próprias, total
+// muitas vezes só no comprovante de cartão no fim. Por isso:
+// 1) itens = linhas de descrição (código de item ou produto conhecido);
+// 2) valores puros coletados à parte; unitários ("UN X 8,45") excluídos;
+// 3) total por validação cruzada: rótulo VALOR TOTAL, pagamento-troco,
+//    valor repetido, maior valor ≈ soma dos demais, soma dos itens;
+// 4) tributos/valor aproximado nunca são total nem item;
+// 5) descrição limpa dos itens, categoria pela predominância.
+function extrairDadosNota(texto) {
+  var t = String(texto || '').replace(/\r/g, '').replace(/^﻿/, '');
+  var linhas = t.split('\n').map(function (l) { return l.trim(); }).filter(Boolean)
+    .filter(function (l) { return !/^_+$/.test(l); });
+  var dados = { fornecedor: '', valor: null, vencimento: '', categoria: '', descricao: '', jaPago: false };
+
+  function soLetras(l) { return (l.match(/[A-Za-zÀ-ÿ]/g) || []).length; }
+  function num(s) {
+    s = String(s).replace(/\s+/g, '');
+    if (/,\d{2}$/.test(s)) return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+    return parseFloat(s);
+  }
+  var RE_VALOR = /\d{1,3}(?:[.\s]\d{3})*,\s?\d{2}|\d+\.\d{2}(?!\d)/g;
+  function valoresDaLinha(l) {
+    return (l.match(RE_VALOR) || []).map(num).filter(function (v) { return v > 0 && v < 1000000; });
+  }
+  function arred(v) { return Math.round(v * 100) / 100; }
+  function perto(a, b) { return a !== null && b !== null && Math.abs(a - b) <= Math.max(0.10, b * 0.02); }
+
+  var RE_IGNORAR_VALOR = /tributo|valor aproximado|aprox\.|ibpt|federal|estadual/i;
+  var RE_UI = /^(house food park|notas|reescanear|trocar|lan[çc]ar|informa[çc][õo]es da nota|fornecedor|valor total|situac|j[áa] pago|em aberto|data de vencimento|centro de custo|descri[çc][ãa]o|img_\d+|houseburgertx|\d{1,2}:\d{2}\b.*)$/i;
+
+  linhas = linhas.filter(function (l) { return !RE_UI.test(l) && !/^R\$\s*[\d.,]+$/.test(l); });
+
+  // ---------- itens (descrição) ----------
+  var RE_PRODUTO = /alface|tomate|banana|batata|palha|[óo]leo|ovos?|sacola|leite|papel|refrig|pepsi|coca|guaran|polpa|abacaxi|alho|carne|frango|queijo|mussarela|bacon|farinha|catupiry|p[ãa]o|cebola|molho|maionese|ketchup|mostarda|blend|hamburguer|cerveja|suco|detergente|limpeza|embalagem|caixa|saco|guardanapo|canudo|copo|adesivo|a[çc][úu]car|caf[ée]|arroz|feij[ãa]o|sal\b|vinagre|azeite|manteiga|presunto|calabresa|lingui[çc]a|salsicha|atum|sardinha|milho|ervilha|chocolate|sorvete|a[çc]a[íi]|lim[ãa]o|laranja|maracuj/i;
+  var RE_NAO_ITEM = /total|subtotal|troco|pagamento|tributo|valor pago|valor recebido|desconto|vencimento|qtd|quantidade|forma de pagamento|cart[aã]o|dinheiro|pix|cr[eé]dito|d[eé]bito|cnpj|cpf|chave|protocolo|consumidor|documento|operador|caixa|loja:|s[ée]rie|cupom|nfc-?e|nf-?e|danfe|emiss|autoriza|supermercado|conveniencia|conveniência|avenida|rua |item cod|cod\. desc|desc\. qtd|qtde|vi unit|vl\.? ?unit|vl\.? ?item|vi total|valor total|consulte|contingencia|pendende|pendente|obrigado|volte sempre|coracao|previsa|mastercard|visa|elo\b|rede\b|tef|cielo|fiserv|whatsapp|ofertas|tplinux|epson|unisys/i;
+  var itens = [];
+  linhas.forEach(function (l) {
+    if (RE_UI.test(l) || RE_NAO_ITEM.test(l) || soLetras(l) < 4) return;
+    var temCodigoItem = /^\d{3}\s+\d{4,}/.test(l) || /^\d{3}\s+[A-Za-zÀ-ÿ]/.test(l);
+    if (!temCodigoItem && !RE_PRODUTO.test(l)) return;
+    var desc = l
+      .replace(/\b00\d\s+\d{6,}\s*[VF]?\s*/g, ' ')
+      .replace(/^\d{1,4}\s+/, '')
+      .replace(/\b(codigo|descrican|descricao|desc)\b/gi, ' ')
+      .replace(/\b\d{6,14}\b/g, ' ')
+      .replace(/\d+(?:[.,]\d+)?\s*(?:UN|KG|LT|L|ML|G|PC|CX|FD|PCT)?\s*[xX]\s*[\d.,]+/g, ' ')
+      .replace(RE_VALOR, ' ')
+      .replace(/^\s*[VF]\s+/, '')
+      .replace(/\b(?:UN|KG|LT|ML|PC|CX|FD|PCT|GR|ARO\d+|MATEUS|AACD|SOLIDAR\w*|SULLPER|TRAD|CXAT|FLS|A)\b/gi, ' ')
+      .replace(/\b\d{3}\b/g, ' ')
+      .replace(/[^A-Za-zÀ-ÿ0-9 ]+/g, ' ')
+      .replace(/^\d+\s+/, '')
+      .replace(/\s+/g, ' ').trim()
+      .replace(/\s+\d+(?:[.,]\d+)?\s*(ml|l|g|kg)?$/i, '').trim();
+    if (soLetras(desc) >= 3) itens.push(desc);
+  });
+  // dedupe mantendo ordem
+  itens = itens.filter(function (d, i) { return itens.indexOf(d) === i; });
+
+  // ---------- valores ----------
+  // valores puros (linha só com valor) + último valor de linhas de item,
+  // fora unitários, tributos, troco, pago e linhas de chave/CNPJ
+  var puros = [], todos = [];
+  linhas.forEach(function (l) {
+    if (RE_IGNORAR_VALOR.test(l) || /cnpj|cpf|chave|protocolo/i.test(l)) return;
+    var semUnit = l.replace(/\d+(?:[.,]\d+)?\s*(?:UN|KG|LT|L|ML|G|PC|CX|FD|PCT)?\s*[xX]\s*[\d.,]+/g, ' ');
+    var vs = valoresDaLinha(semUnit);
+    if (!vs.length) return;
+    var ehPura = soLetras(l) <= 2;
+    vs.forEach(function (v) { todos.push(v); if (ehPura) puros.push(v); });
+  });
+
+  function valorApos(re, pular) {
+    for (var i = 0; i < linhas.length; i++) {
+      if (!re.test(linhas[i]) || RE_IGNORAR_VALOR.test(linhas[i])) continue;
+      var vs = valoresDaLinha(linhas[i].replace(re, ' '));
+      if (vs.length) return vs[vs.length - 1];
+      for (var j = i + 1; j <= Math.min(i + 6, linhas.length - 1); j++) {
+        if (pular && pular.test(linhas[j])) continue;
+        if (/^(forma de pagamento|dinheiro|troco|valor pago|qtd|quantidade|cart[aã]o.*|pix)$/i.test(linhas[j])) continue;
+        if (/[xX]\s*[\d.,]+$/.test(linhas[j]) && soLetras(linhas[j]) <= 4) continue;
+        var v2 = valoresDaLinha(linhas[j]);
+        if (v2.length && soLetras(linhas[j]) <= 2) return v2[0];
+        if (soLetras(linhas[j]) > 12) break;
+      }
+    }
+    return null;
+  }
+  var totalLinha = valorApos(/valor\s+total|total\s+a\s+pagar|valor\s+do\s+documento|valor\s+cobrado|total\s+geral/i,
+    /forma de pagamento|qtd|quantidade/i);
+  var pagamento = valorApos(/valor\s+pago/i, null);
+  var troco = 0;
+  linhas.forEach(function (l) { var m = l.match(/troco[^\d]*([\d.,]+)/i); if (m) troco = num(m[1]); });
+  var desconto = valorApos(/desconto/i, null) || 0;
+  var pagoLiquido = pagamento !== null ? arred(pagamento - troco) : null;
+
+  // repetidos (total costuma repetir: item/total/pago)
+  var cont = {};
+  todos.forEach(function (v) { var k = v.toFixed(2); cont[k] = (cont[k] || 0) + 1; });
+  var repetidos = Object.keys(cont).filter(function (k) { return cont[k] >= 2; })
+    .map(parseFloat).sort(function (a, b) { return b - a; });
+  var maior = todos.length ? Math.max.apply(null, todos) : null;
+  // soma dos valores menores que um candidato (validação do total no fim)
+  function somaMenores(cand) {
+    var s = 0, n = 0;
+    puros.forEach(function (v) { if (v < cand) { s += v; n++; } });
+    return n >= 2 ? arred(s) : null;
+  }
+
+  var escolhido = null;
+  if (totalLinha !== null && totalLinha > 0) escolhido = totalLinha;
+  if (escolhido !== null && pagoLiquido !== null && pagoLiquido > 0 && !perto(escolhido, pagoLiquido)
+      && repetidos.indexOf(pagoLiquido) >= 0) escolhido = pagoLiquido;
+  if (escolhido === null && pagoLiquido !== null && pagoLiquido > 0) escolhido = pagoLiquido;
+  if (escolhido === null && repetidos.length) escolhido = repetidos[0];
+  if (escolhido === null && maior !== null) {
+    var sm = somaMenores(maior);
+    if (sm !== null && (perto(maior, sm) || maior > sm)) escolhido = maior; // total no comprovante (soma parcial por OCR)
+    else if (puros.length >= 3) escolhido = arred(puros.reduce(function (a, v) { return a + v; }, 0) - desconto);
+    else escolhido = maior;
+  }
+  // trava: escolhido é item isolado e há soma de puros muito maior sem total maior
+  if (escolhido !== null && totalLinha === null && pagoLiquido === null && repetidos.indexOf(escolhido) < 0) {
+    var somaPuros = somaMenores(escolhido);
+    if (somaPuros !== null && somaPuros > escolhido * 1.5 && !(maior !== null && perto(escolhido, somaMenores(escolhido) || -1)))
+      escolhido = somaPuros;
+  }
+  dados.valor = escolhido !== null && escolhido > 0 ? arred(escolhido) : null;
+
+  // ---------- vencimento / emissão ----------
+  var mv = t.match(/VENCIMENTO[^\d]*(\d{2})\/(\d{2})\/(\d{4})/i);
+  var md = mv || t.match(/(?:EMISS[ÃA]O|DATA)[^\d]*(\d{2})\/(\d{2})\/(\d{4})/i)
+        || t.match(/(\d{2})\/(\d{2})\/(20\d{2})/);
+  if (md && +md[1] >= 1 && +md[1] <= 31 && +md[2] >= 1 && +md[2] <= 12)
+    dados.vencimento = md[3] + '-' + md[2] + '-' + md[1];
+
+  // ---------- fornecedor ----------
+  function pareceNome(l) {
+    return soLetras(l) >= 6 && soLetras(l) > l.replace(/\s/g, '').length * 0.5
+      && !RE_UI.test(l)
+      && !/danfe|nf-?e|nfc-?e|cupom|documento|consumidor|protocolo|chave|avenida|rua |item cod/i.test(l);
+  }
+  // 1) linha com razão social conhecida
+  for (var a = 0; a < linhas.length && !dados.fornecedor; a++) {
+    var mRazao = linhas[a].match(/([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .&'-]{4,}?(?:SUPERMERCADOS?(?:\s+DO\s+BRASIL)?(?:\s+S\.?A\.?|\s+LTDA)?|CONVENI[ÊE]NCIA|LTDA|S\.A\.))/i);
+    if (mRazao && !/documento/i.test(mRazao[1])) {
+      var nome = mRazao[1].replace(/^.*?CNPJ[:\s]*[\d.\/-]+\s*/i, '').trim();
+      // completa com linha seguinte se for continuação curta (ex.: CONVENIENCIA)
+      if (!/CONVENI|LTDA|S\.?A\.?$/i.test(nome) && linhas[a + 1] && /^[A-ZÀ-ÿ]{4,20}$/.test(linhas[a + 1]))
+        nome += ' ' + linhas[a + 1];
+      if (pareceNome(nome)) dados.fornecedor = nome;
+    }
+  }
+  // 2) antes/depois do CNPJ
+  if (!dados.fornecedor) {
+    for (var j = 0; j < linhas.length; j++) if (/CNPJ/i.test(linhas[j])) {
+      var resto = linhas[j].replace(/.*CNPJ[:\s]*[\d.\/-]+/i, '').replace(/documento.*/i, '').trim();
+      if (resto && pareceNome(resto)) {
+        dados.fornecedor = resto;
+        if (linhas[j + 1] && /^[A-ZÀ-ÿ]{4,20}$/.test(linhas[j + 1])) dados.fornecedor += ' ' + linhas[j + 1];
+      }
+      else if (j > 0 && pareceNome(linhas[j - 1])) dados.fornecedor = linhas[j - 1];
+      break;
+    }
+  }
+  if (!dados.fornecedor) for (var k = 0; k < linhas.length; k++)
+    if (pareceNome(linhas[k])) { dados.fornecedor = linhas[k]; break; }
+  dados.fornecedor = dados.fornecedor.replace(/\s+/g, ' ').replace(/\.+$/, '').slice(0, 60);
+
+  // ---------- descrição limpa ----------
+  function titulo(s) {
+    return s.toLowerCase().replace(/(^|\s)([a-zà-ÿ])/g, function (m, x, b) { return x + b.toUpperCase(); })
+      .replace(/\bCr De Leite\b/i, 'Creme de leite').replace(/\bRefrig\b/i, 'Refrigerante');
+  }
+  var mnfce = t.match(/NFC-?e\s*(?:no?\.?\s*)?0*(\d{4,})/i) || t.match(/NF-?e\s*(?:no?\.?\s*)?0*(\d{4,})/i);
+  if (itens.length) {
+    var nomes = itens.map(titulo);
+    dados.descricao = nomes.slice(0, 5).join(', ') + (nomes.length > 5 ? ' e outros itens' : '');
+    if (mnfce) dados.descricao += ' (NFC-e ' + mnfce[1] + ')';
+    if (dados.descricao.length > 140)
+      dados.descricao = dados.descricao.slice(0, 120).replace(/, [^,]*$/, '') + (mnfce ? ' (NFC-e ' + mnfce[1] + ')' : '');
+  }
+
+  dados.jaPago = !mv && /dinheiro|d[ée]bito|cr[ée]dito|pix|valor pago/i.test(t);
+
+  // ---------- categoria ----------
+  var textoItens = itens.join(' ');
+  var REGRAS = [
+    [/papel acoplado|embalagem|caixa de pizza|sacola|adesivo|guardanapo|canudo|copo descart/i, 'Insumos: Embalagem'],
+    [/limpeza|detergente|desinfetante|[áa]gua sanit|cloro/i, 'Material de Consumo: Limpeza'],
+    [/refrigerante|pepsi|coca|guaran|fanta|sprite|cerveja|suco|polpa|h2oh|energetico/i, 'Insumos: Bebida'],
+    [/leite|carne|queijo|frango|bacon|farinha|[óo]leo|mussarela|catupiry|p[ãa]o|batata|palha|hamburguer|blend|molho|maionese|ketchup|mostarda|ovo|tomate|alface|cebola|alho|banana|abacaxi/i, 'Insumos: Matéria Prima']
+  ];
+  var contCat = {};
+  itens.forEach(function (d) {
+    for (var r = 0; r < REGRAS.length; r++)
+      if (REGRAS[r][0].test(d)) { contCat[REGRAS[r][1]] = (contCat[REGRAS[r][1]] || 0) + 1; break; }
+  });
+  var melhor = '', melhorN = 0;
+  Object.keys(contCat).forEach(function (c) { if (contCat[c] > melhorN) { melhorN = contCat[c]; melhor = c; } });
+  // misto: Matéria Prima prevalece salvo bebida ser maioria clara dos itens
+  if (melhor === 'Insumos: Bebida' && contCat['Insumos: Matéria Prima'] &&
+      contCat['Insumos: Bebida'] <= itens.length * 0.6) melhor = 'Insumos: Matéria Prima';
+  if (melhor) dados.categoria = melhor;
+  else if (/energia|el[ée]trica|kwh/i.test(t)) dados.categoria = 'Despesas e Utilidades Prediais: Energia';
+  else if (/internet|fibra/i.test(t)) dados.categoria = 'Despesas e Utilidades Prediais: Internet';
+
+  return dados;
+}
+if (typeof module !== 'undefined') module.exports = { extrairDadosNota: extrairDadosNota };
+
 async function lerNotaRapido(seqAtual) {
   const endpoint = obterEndpoint();
   if (!endpoint || !estado.fotoDataUrl) {
@@ -2988,9 +3201,22 @@ async function lerNotaRapido(seqAtual) {
     if (!resp.ok) throw new Error("HTTP " + resp.status);
     const r = await resp.json();
     if (seqAtual !== estado.leituraSeq) return;
-    if (!r || !r.ok || !r.dados) throw new Error((r && r.erro) || "sem dados");
+    if (!r || !r.ok || (!r.dados && !r.texto)) throw new Error((r && r.erro) || "sem dados");
 
-    const d = r.dados;
+    // Parser v3 no navegador: com o texto OCR bruto, o resultado local
+    // (valor total/descrição/categoria/fornecedor) prevalece sobre o do
+    // receptor; campos vazios do parser caem para os dados do receptor.
+    let d = r.dados || {};
+    if (r.texto) {
+      try {
+        const local = extrairDadosNota(r.texto);
+        const mesclado = { ...d };
+        for (const k of ["fornecedor","valor","vencimento","categoria","descricao","jaPago"]) {
+          if (local[k] !== null && local[k] !== "" && local[k] !== undefined) mesclado[k] = local[k];
+        }
+        d = mesclado;
+      } catch {}
+    }
     let camposLidos = 0;
 
     const forn = String(d.fornecedor || d.estabelecimento || d.emitente || "").trim();
