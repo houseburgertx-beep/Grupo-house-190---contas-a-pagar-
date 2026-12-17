@@ -3771,8 +3771,43 @@ function notaPassaFiltro(nota) {
   return true;
 }
 
+// Mesma nota enviada duas vezes (mesma loja/fornecedor/valor/vencimento)
+// aparece uma vez só — e quem fica visível é a nota "de verdade"
+// (lançada/processando), nunca a cópia marcada como duplicada,
+// que por ser a mais nova vinha primeiro e escondia a original.
+function filaSemDuplicadas(filaOriginal) {
+  const prioridade = {
+    lancada: 6, processando: 5, drive: 5, lida: 5, recebida: 5,
+    precisa_conferencia: 4, erro_gestor: 4, problema: 3, pendente: 2,
+    duplicada: 1
+  };
+  const porChave = new Map();
+  const resultado = [];
+  for (const nota of filaOriginal) {
+    if (!nota.fornecedor || nota.valor == null || !nota.vencimento) {
+      resultado.push(nota);
+      continue;
+    }
+    const chave = [
+      nota.lojaId || "",
+      String(nota.fornecedor).trim().toLowerCase(),
+      Number(nota.valor).toFixed(2),
+      nota.vencimento
+    ].join("|");
+    const existente = porChave.get(chave);
+    if (!existente) {
+      porChave.set(chave, nota);
+      resultado.push(nota);
+    } else if ((prioridade[nota.status] || 0) > (prioridade[existente.status] || 0)) {
+      resultado[resultado.indexOf(existente)] = nota;
+      porChave.set(chave, nota);
+    }
+  }
+  return resultado;
+}
+
 function montarFila() {
-  const fila = estado.fila;
+  const fila = filaSemDuplicadas(estado.fila);
   const contar = (s) => fila.filter((n) => n.status === s).length;
   const qtdPendentes = contar("pendente") + contar("problema");
   const qtdProcessando = contar("recebida") + contar("lida") + contar("drive") + contar("processando");
@@ -3830,13 +3865,7 @@ function montarFila() {
   const btnStatus = $("btnAtualizarStatus");
   if (btnStatus) btnStatus.hidden = false;
 
-  const vistos = new Set();
-  const visiveis = fila.filter(notaPassaFiltro).filter((n) => {
-    if (!n.fornecedor || n.valor == null) return true;
-    const chave = [n.lojaId, String(n.fornecedor).toLowerCase(), n.valor, n.vencimento].join("|");
-    if (vistos.has(chave)) return false;
-    vistos.add(chave); return true;
-  });
+  const visiveis = fila.filter(notaPassaFiltro);
   $("filaVazia").hidden = visiveis.length > 0;
 
   $("fila").innerHTML = visiveis.map((nota) => {
