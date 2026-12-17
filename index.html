@@ -831,6 +831,7 @@ button {
   inset: 0;
   will-change: transform;
   animation: scanGpu 1.55s ease-in-out infinite alternate;
+  animation-play-state: running !important;
 }
 
 .scan-beam {
@@ -3192,6 +3193,32 @@ function extrairDadosNota(texto) {
 }
 if (typeof module !== 'undefined') module.exports = { extrairDadosNota: extrairDadosNota };
 
+/* Scanner dirigido por JS: nao depende de animacao CSS (que o iOS pode
+   pausar com reduzir movimento / economia de bateria e parecia travada). */
+let __scanRaf = null;
+function iniciarScannerAnimado() {
+  pararScannerAnimado();
+  const overlay = document.querySelector(".preview.lendo-ocr .scan-overlay");
+  const beam = document.querySelector(".preview.lendo-ocr .scan-beam");
+  if (!overlay || !beam) return;
+  beam.style.animation = "none";
+  const t0 = performance.now();
+  const passo = (t) => {
+    if (!document.querySelector(".preview.lendo-ocr")) { __scanRaf = null; return; }
+    const altura = Math.max(0, overlay.clientHeight - beam.offsetHeight);
+    const fase = ((t - t0) % 3100) / 3100;           // ida e volta em 3,1s
+    const prog = fase < 0.5 ? fase * 2 : 2 - fase * 2;
+    const suave = prog < 0.5 ? 2 * prog * prog : 1 - Math.pow(-2 * prog + 2, 2) / 2;
+    beam.style.top = (suave * altura) + "px";
+    __scanRaf = requestAnimationFrame(passo);
+  };
+  __scanRaf = requestAnimationFrame(passo);
+}
+function pararScannerAnimado() {
+  if (__scanRaf) cancelAnimationFrame(__scanRaf);
+  __scanRaf = null;
+}
+
 async function lerNotaRapido(seqAtual) {
   const endpoint = obterEndpoint();
   if (!endpoint || !estado.fotoDataUrl) {
@@ -3201,7 +3228,7 @@ async function lerNotaRapido(seqAtual) {
   const inicio = Date.now();
   const ctrl = new AbortController();
   estado.leituraCtrl = ctrl;
-  if (!estado.ehDocumento) $("previewBox").classList.add("lendo-ocr");
+  if (!estado.ehDocumento) { $("previewBox").classList.add("lendo-ocr"); iniciarScannerAnimado(); }
   if ($("ocrScanBanner")) $("ocrScanBanner").hidden = false;
   $("detalhesDados")?.setAttribute("open", "");
   if ($("badgeDados")) {
@@ -3309,6 +3336,7 @@ async function lerNotaRapido(seqAtual) {
     museDiz("Não consegui ler na prévia agora — toque em Reescanear ou envie direto que eu leio no servidor.", 1, "pronto", "Pronto p/ envio");
   } finally {
     clearTimeout(timer);
+    pararScannerAnimado();
     $("previewBox")?.classList.remove("lendo-ocr");
     if ($("ocrScanBanner")) $("ocrScanBanner").hidden = true;
     if (estado.leituraCtrl === ctrl) estado.leituraCtrl = null;
