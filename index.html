@@ -2076,6 +2076,21 @@ form {
   pointer-events: none;
 }
 .muse-status-dot { z-index: 3; right: 2px; bottom: 4px; }
+
+/* Circulo na FRENTE: metade de baixo do anel passa por cima do avatar,
+   como se ele estivesse saindo de dentro do circulo. */
+.muse-palco::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 3px solid #e8a7b4;
+  box-shadow: inset 0 -10px 14px rgba(200,19,27,.18);
+  clip-path: inset(52% 0 0 0);
+  z-index: 2;
+  pointer-events: none;
+}
+.muse-avatar { z-index: 1; }
 </style>
 </head>
 <body>
