@@ -3830,7 +3830,13 @@ function montarFila() {
   const btnStatus = $("btnAtualizarStatus");
   if (btnStatus) btnStatus.hidden = false;
 
-  const visiveis = fila.filter(notaPassaFiltro);
+  const vistos = new Set();
+  const visiveis = fila.filter(notaPassaFiltro).filter((n) => {
+    if (!n.fornecedor || n.valor == null) return true;
+    const chave = [n.lojaId, String(n.fornecedor).toLowerCase(), n.valor, n.vencimento].join("|");
+    if (vistos.has(chave)) return false;
+    vistos.add(chave); return true;
+  });
   $("filaVazia").hidden = visiveis.length > 0;
 
   $("fila").innerHTML = visiveis.map((nota) => {
