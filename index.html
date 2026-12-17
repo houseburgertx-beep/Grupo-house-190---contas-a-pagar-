@@ -2044,6 +2044,39 @@ form {
     transition: none !important;
   }
 }
+
+/* ===== Avatar 3D saindo do circulo ===== */
+.muse-card { overflow: visible; }
+.muse-row { overflow: visible; }
+.muse-palco {
+  width: 58px; height: 58px;
+  perspective: 420px;
+  animation: none;
+}
+.muse-anel {
+  inset: 4px;
+  background: radial-gradient(circle at 50% 38%, #fff5f6 0%, #ffe4e8 62%, #ffd3da 100%);
+  border: 2px solid #f3c3cc;
+  box-shadow: inset 0 -8px 14px rgba(200,19,27,.14), 0 4px 10px rgba(15,23,42,.08);
+}
+.muse-avatar {
+  position: absolute;
+  left: 50%; bottom: -2px;
+  width: 62px; height: 62px;
+  margin-left: -31px;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+  /* recorta o fundo branco da foto mantendo o personagem */
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 7px 7px rgba(120,72,40,.35));
+  transform-origin: 50% 88%;
+  will-change: transform;
+  pointer-events: none;
+}
+.muse-status-dot { z-index: 3; right: 2px; bottom: 4px; }
 </style>
 </head>
 <body>
@@ -4292,6 +4325,32 @@ if ("serviceWorker" in navigator) {
       banner("Para instalar: toque em Compartilhar e depois em \u201cAdicionar à Tela de Início\u201d", null, null);
     }, 2500);
   }
+})();
+</script>
+<script>
+/* Avatar 3D: balanco, inclinacao e "saida" do circulo via JS (iOS nao pausa). */
+(function animarAvatar3D(){
+  const img = document.getElementById("avatarMuse");
+  const card = document.querySelector(".muse-card");
+  if (!img) return;
+  let toque = 0;
+  const palco = img.closest(".muse-palco");
+  if (palco) palco.addEventListener("pointerdown", () => { toque = performance.now(); });
+  function passo(t){
+    const estado = card ? card.dataset.estado : "";
+    const ativo = estado === "ativo";
+    const vel = ativo ? 1.9 : 1;
+    const bob = Math.sin(t/620*vel) * (ativo ? 4.5 : 3);
+    const tiltY = Math.sin(t/1450*vel) * 13;
+    const tiltX = Math.cos(t/1180*vel) * 6 - 2;
+    const giro = Math.sin(t/980*vel) * 3.2;
+    let salto = 0, escala = 1.06 + Math.sin(t/620*vel)*0.025;
+    const dt = t - toque;
+    if (toque && dt < 650) { const f = dt/650; salto = -Math.sin(f*Math.PI)*13; escala += Math.sin(f*Math.PI)*0.13; }
+    img.style.transform = "translateY("+(bob+salto)+"px) rotateX("+tiltX+"deg) rotateY("+tiltY+"deg) rotateZ("+giro+"deg) scale("+escala+")";
+    requestAnimationFrame(passo);
+  }
+  requestAnimationFrame(passo);
 })();
 </script>
 </body>
