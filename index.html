@@ -2120,7 +2120,7 @@ form {
 #btnEnviar { position: sticky; bottom: 84px; z-index: 20; box-shadow: 0 8px 20px rgba(200,19,27,.35); }
 .preview img { max-height: 190px; }
 .status--processando { animation: statusPulsa 1.1s ease-in-out infinite; }
-/* v28 confiabilidade: tempos por etapa, nota parada, versao visivel */
+/* v29 registro da fila confirmado: retry, alerta e autocorrecao */
 .versao-app { font-size: 10px; font-weight: 700; letter-spacing: .04em; opacity: .55; margin-left: 6px; }
 .nota-tempos { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; opacity: .75; margin-top: 6px; }
 .nota-parada { margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.4;
@@ -2199,7 +2199,7 @@ form {
         <div class="muse-fala">
           <div class="muse-fala-topo">
             <strong>Muse</strong>
-            <span class="muse-tag" id="museTag">Contas a Pagar</span><span class="versao-app" id="versaoApp">v28</span>
+            <span class="muse-tag" id="museTag">Contas a Pagar</span><span class="versao-app" id="versaoApp">v29</span>
             <span class="muse-ondas" aria-hidden="true"><i></i><i></i><i></i></span>
           </div>
           <p id="museComentario">Selecione a loja e anexe a foto ou PDF da nota. Eu leio os dados, arquivando no Drive e lançando no Gestor.</p>
@@ -2399,7 +2399,7 @@ form {
     <!-- ================= ABA 3: GESTÃO & PASTAS DRIVE ================= -->
     <div id="abaGestao" class="aba-painel management-theme" hidden>
       <section class="hub-heading">
-        <h2>Central de Notas &amp; Drive <span class="versao-app">v28</span></h2>
+        <h2>Central de Notas &amp; Drive <span class="versao-app">v29</span></h2>
         <p>Acesso rápido às pastas oficiais das 3 unidades no Google Drive e configuração do receptor do Muse.</p>
       </section>
 
@@ -3565,6 +3565,7 @@ async function postarNotaNoEndpoint(endpoint, nota, arquivoDataUrl) {
     const corpo = { ...serializarNotaParaStorage(nota), foto: arquivoDataUrl };
     delete corpo.miniatura;
     delete corpo.temArquivoOffline;
+    delete corpo.registroFila;
     const chave = obterChave();
     if (chave) corpo.chave = chave;
 
@@ -3601,6 +3602,65 @@ async function postarNotaNoEndpoint(endpoint, nota, arquivoDataUrl) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// v29: registro na fila compartilhada confirmado, nunca silencioso.
+// Retorna true se o documento existe na fila; false marca a nota com
+// registroFila="falhou" para alerta + botao de tentar de novo (sem foto).
+async function garantirRegistroFila(nota) {
+  if (!nota || nota.exemplo) return true;
+  if (nota.status === "lancada" || nota.status === "duplicada") return true;
+  if (!window.__firebaseNotas || typeof window.__firebaseNotas.registrar !== "function") {
+    nota.registroFila = "falhou";
+    return false;
+  }
+  try {
+    const r = await window.__firebaseNotas.registrar(nota);
+    if (r && r.ok) {
+      nota.registroFila = "confirmado";
+      if (r.statusRemoto && ROTULO_STATUS[r.statusRemoto] &&
+          (r.statusRemoto === "lancada" || r.statusRemoto === "duplicada")) {
+        nota.status = r.statusRemoto;
+        nota.statusEm = new Date().toISOString();
+      }
+      return true;
+    }
+  } catch { /* cai para falhou abaixo */ }
+  nota.registroFila = "falhou";
+  return false;
+}
+async function tentarRegistrarFila(id) {
+  const nota = estado.fila.find((n) => n.id === id);
+  if (!nota || nota.exemplo) return;
+  museDiz("Registrando a nota na fila compartilhada…", 2, "ativo", "Registrando");
+  const ok = await garantirRegistroFila(nota);
+  nota.comentarios.push({ quando: new Date().toISOString(), texto: ok
+    ? "Registro na fila confirmado. O status passa a atualizar sozinho."
+    : "Registro na fila falhou de novo. A nota ja foi entregue; a rede de seguranca processa mesmo assim." });
+  salvarFila();
+  montarFila();
+  museDiz(ok ? "Registro na fila confirmado!" : "Ainda nao consegui registrar na fila. A nota nao se perdeu: a rede de seguranca processa e eu aviso aqui.",
+    ok ? 3 : 0, ok ? "sucesso" : "alerta", ok ? "Registrada ✓" : "Registro pendente");
+}
+// Autocorrecao ao abrir: nota ja entregue (recebida/processando/etc.) sem
+// registro confirmado tenta registrar de novo uma vez por sessao. Cobre nota
+// enviada numa versao em que o registro falhou em silencio. Se ja tiver sido
+// lancada, o trabalhador marca lancada/duplicada pela anti-duplicidade,
+// sem relancar.
+let __autocorrecaoFilaFeita = false;
+async function autocorrigirRegistroFila() {
+  if (__autocorrecaoFilaFeita) return;
+  __autocorrecaoFilaFeita = true;
+  const alvos = estado.fila.filter((n) => !n.exemplo &&
+    ["recebida", "lida", "drive", "processando", "erro_gestor", "precisa_conferencia"].includes(n.status) &&
+    n.registroFila !== "confirmado");
+  let mudou = false;
+  for (const nota of alvos) {
+    const antes = nota.status;
+    const ok = await garantirRegistroFila(nota);
+    if (ok || nota.status !== antes) mudou = true;
+  }
+  if (mudou) { salvarFila(); montarFila(); }
 }
 
 async function enviarNota(ev) {
@@ -3648,10 +3708,15 @@ async function enviarNota(ev) {
     $("btnEnviarTexto").textContent = "Enviando nota…";
     museDiz("Transmitindo nota para o receptor do Muse…", 2, "ativo", "Enviando");
     try {
-      if (window.__firebaseNotas) window.__firebaseNotas.registrar(nota);
+      const registroOk = await garantirRegistroFila(nota);
       await postarNotaNoEndpoint(endpoint, nota, arquivoAtual);
       nota.comentarios.push({ quando: new Date().toISOString(), texto: "Entregue ao receptor. O Muse salva no Drive e lança no Takeat Gestor." });
-      museDiz("Nota entregue! Pode fotografar a próxima ou acompanhar na aba Contas.", 3, "sucesso", "Entregue ✓");
+      if (!registroOk) {
+        nota.comentarios.push({ quando: new Date().toISOString(), texto: "A foto foi entregue, mas o registro na fila compartilhada falhou. Use Registrar na fila na aba Contas (nao reenvia a foto)." });
+        museDiz("Nota entregue, mas o registro na fila falhou. Ela nao se perdeu: toque em Registrar na fila na aba Contas.", 0, "alerta", "Entregue · registro pendente");
+      } else {
+        museDiz("Nota entregue! Pode fotografar a próxima ou acompanhar na aba Contas.", 3, "sucesso", "Entregue ✓");
+      }
       limparArquivoSelecionado();
       limparCamposOpcionais();
       $("detalhesDados")?.removeAttribute("open");
@@ -3724,7 +3789,12 @@ async function reenviarNota(id) {
   montarFila();
   museDiz(`Reenviando nota da ${nota.lojaNome || "unidade"}…`, 2, "ativo", "Reenviando");
   try {
-    if (window.__firebaseNotas) window.__firebaseNotas.registrar(nota);
+    await garantirRegistroFila(nota);
+    if (nota.status === "lancada" || nota.status === "duplicada") {
+      nota.comentarios.push({ quando: new Date().toISOString(), texto: "A fila ja mostra esta nota como " + (ROTULO_STATUS[nota.status] || nota.status) + ". Foto nao reenviada." });
+      museDiz("Essa nota ja consta como lancada na fila. Nao reenviei a foto.", 3, "sucesso", "Ja lancada ✓");
+      return;
+    }
     await postarNotaNoEndpoint(endpoint, nota, arquivo);
     await removerArquivoLocal(id);
     nota.temArquivoOffline = false;
@@ -3748,8 +3818,8 @@ async function reenviarNota(id) {
 }
 
 /* ---------- Fila / Contas a Pagar (Takeat Gestor) ---------- */
-const APP_VERSION = "v28";
-// v28: carimbo de tempo por etapa e deteccao de nota parada.
+const APP_VERSION = "v29";
+// v29: registro na fila confirmado (retry) + tempos por etapa e nota parada.
 // recebida/lida/drive parada = mais de 10 min sem mudar de status;
 // processando parado = mais de 15 min (trabalhador pode ter caido).
 const LIMITE_PARADA_SEG = { recebida: 600, lida: 600, drive: 600, processando: 900 };
@@ -3795,6 +3865,10 @@ function linhaTemposHtml(nota) {
   return partes.length ? `<div class="nota-tempos"><span>${escapar(partes.join(" · "))}</span></div>` : "";
 }
 function alertaNotaHtml(nota) {
+  if (nota.registroFila === "falhou" && nota.status !== "lancada" && nota.status !== "duplicada") {
+    return `<div class="nota-parada"><strong>Registro na fila pendente.</strong>` +
+      `A foto ja foi entregue, mas esta nota ainda nao entrou na fila compartilhada. Toque em Registrar na fila (nao reenvia a foto).</div>`;
+  }
   const parada = notaParada(nota);
   if (parada != null) {
     const min = Math.floor(parada / 60);
@@ -3951,6 +4025,8 @@ function montarFila() {
     const podeReenviar = !nota.exemplo && (nota.status === "problema" || nota.status === "pendente");
     const podeVerificar = !nota.exemplo &&
       ["recebida", "lida", "drive", "processando", "erro_gestor", "precisa_conferencia"].includes(nota.status);
+    const podeRegistrar = !nota.exemplo && nota.registroFila === "falhou" &&
+      nota.status !== "lancada" && nota.status !== "duplicada";
     const reenviando = estado.reenviandoIds.has(nota.id);
     const subtCategoria = nota.categoria ? escapar(nota.categoria) : "Centro de custo automático";
     const ultimoComentario = nota.comentarios && nota.comentarios.length
@@ -3993,6 +4069,7 @@ function montarFila() {
 
       <div class="nota-acoes">
         ${podeReenviar ? `<button type="button" class="btn btn--mini btn--reenviar" data-reenviar="${escapar(nota.id)}" ${reenviando ? "disabled" : ""}>${reenviando ? "Reenviando…" : "Tentar reenviar"}</button>` : ""}
+        ${podeRegistrar ? `<button type="button" class="btn btn--mini btn--reenviar" data-registrar="${escapar(nota.id)}">Registrar na fila</button>` : ""}
         ${podeVerificar ? `<button type="button" class="btn btn--mini" data-verificar="${escapar(nota.id)}">Verificar status</button>` : ""}
         <button type="button" class="btn btn--mini" data-remover="${escapar(nota.id)}" ${reenviando ? "disabled" : ""}>Remover</button>
       </div>
@@ -4161,6 +4238,7 @@ window.__mesclarNotasFirestore = function (notasRemotas) {
         conta: remota.conta || CFG.contaGestor || "Geral",
         jaPago: Boolean(remota.jaPago),
         status: remota.status || "recebida",
+        registroFila: "confirmado",
         atualizadoEm: dataFirestoreISO(remota.atualizadoEm),
         statusEm: dataFirestoreISO(remota.atualizadoEm) || criadaEm,
         comentarios: [{ quando: criadaEm || new Date().toISOString(), texto: "Nota sincronizada entre aparelhos." }]
@@ -4171,6 +4249,7 @@ window.__mesclarNotasFirestore = function (notasRemotas) {
       continue;
     }
 
+    existente.registroFila = "confirmado";
     // Firestore prevalece em status/dados; foto/miniatura e arquivo offline
     // deste aparelho são preservados (não existem no banco).
     if (remota.lojaId) existente.lojaId = String(remota.lojaId);
@@ -4220,6 +4299,7 @@ window.__aplicarStatusFirebase = function (id, dados) {
   const nota = estado.fila.find((n) => n.id === id);
   if (!nota) return;
   aplicarDadosRetornados(nota, dados);
+  if (nota.registroFila !== "confirmado") nota.registroFila = "confirmado";
   let mudou = false;
   const atualizadoEm = dataFirestoreISO(dados.atualizadoEm);
   if (atualizadoEm && atualizadoEm !== nota.atualizadoEm) {
@@ -4357,6 +4437,11 @@ async function iniciar() {
       consultarStatusFila(false);
       return;
     }
+    const btnRegistrar = ev.target.closest("[data-registrar]");
+    if (btnRegistrar) {
+      tentarRegistrarFila(btnRegistrar.dataset.registrar);
+      return;
+    }
     const btnReenviar = ev.target.closest("[data-reenviar]");
     if (btnReenviar) {
       reenviarNota(btnReenviar.dataset.reenviar);
@@ -4389,6 +4474,7 @@ async function iniciar() {
   };
   ouvirFirebase();
   sincronizarFilaFirebase();
+  setTimeout(() => { autocorrigirRegistroFila(); }, 4000);
   setTimeout(() => { ouvirFirebase(); sincronizarFilaFirebase(); }, 3000);
   setTimeout(() => { ouvirFirebase(); sincronizarFilaFirebase(); }, 10000);
   consultarStatusFila(true);
@@ -4463,10 +4549,13 @@ if (cfg && cfg.apiKey && cfg.projectId) {
   };
 
   window.__firebaseNotas = {
-    // Cria o registro da nota. Não bloqueia o envio: se falhar, o receptor
-    // cria o mesmo documento ao receber a nota (mesmo id, sem duplicar).
-    registrar(nota) {
-      if (!nota || nota.exemplo) return;
+    // Cria o registro da nota e CONFIRMA que ele existe, com retry.
+    // v29: campos EXATOS permitidos pelas regras da fila. A v28 incluiu
+    // atualizadoEm na criacao e as regras negaram em silencio: a foto subia,
+    // mas a nota nunca entrava na fila e o detector nao via. Nunca incluir
+    // campo novo aqui sem conferir as regras.
+    async registrar(nota) {
+      if (!nota || nota.exemplo) return { ok: true };
       const dados = {
         lojaId: String(nota.lojaId || nota.loja || ""),
         lojaNome: String(nota.lojaNome || "").slice(0, 60),
@@ -4478,17 +4567,35 @@ if (cfg && cfg.apiKey && cfg.projectId) {
         jaPago: Boolean(nota.jaPago),
         status: "recebida",
         criadaEm: serverTimestamp(),
-        atualizadoEm: serverTimestamp(),
         origem: "app"
       };
-      // v28: nunca sobrescrever documento existente. Num reenvio, o registro
-      // pode ja estar lancada/duplicada; resetar para recebida faria o
-      // trabalhador processar de novo.
       const ref = doc(db, "notas", nota.id);
-      getDoc(ref)
-        .then((snap) => { if (!snap.exists()) return setDoc(ref, dados, { merge: false }); })
-        .catch(() => { /* receptor cobre; status chega pelo ouvir() */ });
       this.ouvir(nota.id, window.__aplicarStatusFirebase);
+      const comTimeout = (promessa, ms) => Promise.race([
+        promessa,
+        new Promise((_, rejeitar) => setTimeout(() => rejeitar(new Error("timeout")), ms))
+      ]);
+      const esperas = [0, 800, 2000];
+      let ultimoErro = null;
+      for (const espera of esperas) {
+        if (espera) await new Promise((r) => setTimeout(r, espera));
+        try {
+          const snap = await comTimeout(getDoc(ref), 8000);
+          if (snap.exists()) {
+            // Ja existe: nunca sobrescrever (pode estar lancada/duplicada).
+            return { ok: true, jaExistia: true, statusRemoto: (snap.data() || {}).status || null };
+          }
+          await comTimeout(setDoc(ref, dados, { merge: false }), 8000);
+          const conf = await comTimeout(getDoc(ref), 8000);
+          if (conf.exists()) return { ok: true, jaExistia: false, statusRemoto: (conf.data() || {}).status || "recebida" };
+          ultimoErro = new Error("registro nao confirmado");
+        } catch (erro) {
+          ultimoErro = erro;
+          // Negacao de permissao nao melhora com retry: para e avisa.
+          if (erro && (erro.code === "permission-denied" || /permission/i.test(String(erro.message || "")))) break;
+        }
+      }
+      return { ok: false, erro: ultimoErro ? String(ultimoErro.code || ultimoErro.message || ultimoErro) : "falha" };
     },
 
     // Marca status sem tocar em nota final (lancada/duplicada nunca voltam).
